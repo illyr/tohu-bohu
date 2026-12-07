@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tohu-Bohu — la carte du monde</title>
+  <style>
+    @font-face { font-family: "Lilita One"; src: url(fonts/lilita-one.woff2) format("woff2"); }
+    @font-face { font-family: "Fredoka"; src: url(fonts/fredoka.woff2) format("woff2"); font-weight: 300 700; }
+    @font-face { font-family: "Shantell Sans"; src: url(fonts/shantell-sans.woff2) format("woff2"); font-weight: 300 800; }
+    :root { --glass: #1c1626a8; --edge: #ffffff2e; --ink: #f6f2ff; --dim: #c9bfdc; --gold: #ffd84a; }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; min-height: 100%; }
+    body { background: radial-gradient(ellipse at 50% 0%, #6b5a9a 0%, #3a2f58 45%, #1d1730 100%) fixed; color: var(--ink); font: 600 16px/1.4 Fredoka, system-ui, sans-serif; -webkit-font-smoothing: antialiased; padding: 20px 16px 32px; }
+    main { max-width: 1240px; margin: 0 auto; display: grid; grid-template-columns: 1fr 340px; gap: 18px; align-items: start; }
+    @media (max-width: 900px) { main { grid-template-columns: 1fr; } }
+    h1 { grid-column: 1 / -1; margin: 0; font: 600 56px/1 "Shantell Sans", sans-serif; font-variation-settings: "BNCE" 100, "INFM" 100; color: var(--gold); text-shadow: 0 2px 14px #0009; }
+    h1 small { display: block; margin-top: 6px; font: 600 16px Fredoka, sans-serif; color: var(--dim); -webkit-text-stroke: 0; text-shadow: none; }
+    .box { background: var(--glass); backdrop-filter: blur(6px); border: 1px solid var(--edge); border-radius: 18px; box-shadow: 0 8px 28px #0004; }
+    canvas { width: 100%; aspect-ratio: 1; display: block; border-radius: 18px; border: 1px solid #ffffff4d; }
+  </style>
+
+  <script type="importmap">
+    { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/" } }
+  </script>
+</head>
+<body>
+  <main>
+    <h1>La carte du monde<small>Cinq régions, une équipe par territoire autour de Tohubourg</small></h1>
+    <canvas width="1320" height="1320"></canvas>
+    <aside class="legende"></aside>
+  </main>
+  <script type="module" src="grande-carte.js"></script>
+</body>
+</html>
