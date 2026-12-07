@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Tohu-Bohu</title>
-  <link rel="icon" href="maquettes/portraits/fennec-tete.png">
+  <link rel="icon" href="jeu/portraits/fennec-tete.png">
   <style>
     html, body { margin: 0; height: 100%; overflow: hidden; background: #bcd3e6; font: 14px/1.4 system-ui, sans-serif; }
   </style>
@@ -15,15 +15,15 @@
 </head>
 <body data-box="-165,-165,165,165" data-zone="centre,desert,froid,montagne,campagne" data-at="40,-1,-90,0">
   <!-- rapports.js first: the console kept from the start -->
-  <script type="module">import "./maquettes/rapports.js"; import { helpKey } from "./maquettes/raccourcis.js"; helpKey(new URLSearchParams(location.search).has("debug"));</script>
-  <script type="module">import { reglagesSon } from "./maquettes/volumes.js"; import { sons } from "./maquettes/sons.js"; import { musique } from "./maquettes/musique.js"; reglagesSon({ sons, musique });</script>
+  <script type="module">import "./jeu/rapports.js"; import { helpKey } from "./jeu/raccourcis.js"; helpKey(new URLSearchParams(location.search).has("debug"));</script>
+  <script type="module">import { reglagesSon } from "./jeu/volumes.js"; import { sons } from "./jeu/sons.js"; import { musique } from "./jeu/musique.js"; reglagesSon({ sons, musique });</script>
   <script type="module">
     // one loading for all (user 02/12): the screen up before anything heavy, the game's own steps (vignette.js), the shaders, the picture fitted to the machine
     import { Chargement } from "./src/chargement.js";
     const heads = ["morse", "manchot", "fennec", "varan", "bouquetin", "chouette", "grenouille", "lapin"];
     window.chargement = new Chargement({
       titre: "Tohu-Bohu",
-      deco: heads.map((h, k) => `<img src="maquettes/portraits/${h}-tete.png" alt="" style="animation-delay:${(k * 0.12).toFixed(2)}s">`).join(""),
+      deco: heads.map((h, k) => `<img src="jeu/portraits/${h}-tete.png" alt="" style="animation-delay:${(k * 0.12).toFixed(2)}s">`).join(""),
       etapes: [
         { nom: "modeles", texte: "Modelage des arbres, des plantes et des bêtes", ms: [4000, 1800] },
         { nom: "territoires", texte: "Construction du centre et des quatre territoires", ms: [2000, 1200] },
@@ -36,10 +36,10 @@
     });
     await window.chargement.vers("modeles");
     // the room is the way in (user 02/12): its module (sheets, maps) loads during the game's own loading, and opens the moment the world is ready
-    const debug = new URLSearchParams(location.search).has("debug"), front = !debug && import("./maquettes/accueil.js"), rq = new URLSearchParams(location.search).get("recette"); // ?recette=<scénario|campagne|tout> : la recette (recette.js) une fois la room ouverte
-    const jeu = await import("./maquettes/vignette.js");
+    const debug = new URLSearchParams(location.search).has("debug"), front = !debug && import("./jeu/accueil.js"), rq = new URLSearchParams(location.search).get("recette"); // ?recette=<scénario|campagne|tout> : la recette (recette.js) une fois la room ouverte
+    const jeu = await import("./jeu/vignette.js");
     if (front) (await front).accueil(jeu);
-    if (rq !== null) (await import("./maquettes/recette.js")).recette.jouer(rq || "tout");
+    if (rq !== null) (await import("./jeu/recette.js")).recette.jouer(rq || "tout");
   </script>
 </body>
 </html>

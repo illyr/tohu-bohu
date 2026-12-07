@@ -2,7 +2,7 @@
 
 Base de connaissance pour ce jeu et pour le prochain. Les leçons générales viennent d'abord, puis le détail par sujet, chiffres mesurés à l'appui. Un ✗ marque ce qui a été essayé et n'a rien donné : ne pas le refaire sans raison neuve.
 
-- Pile technique : three.js (WebGL 2) pour le monde, et un shader de raymarching maison pour les héros (`poc/corps.js`, `maquettes/heros.js`).
+- Pile technique : three.js (WebGL 2) pour le monde, et un shader de raymarching maison pour les héros (`poc/corps.js`, `jeu/heros.js`).
 - Les deux machines de mesure :
   - **Mac mini M5 Pro** : machine de développement.
   - **Portable Lenovo Legion** : Ryzen 7 4800H, iGPU Radeon Renoir (Vega 7), Mesa, Ubuntu. C'est la **machine cible** : ce qui tourne là tourne presque partout.

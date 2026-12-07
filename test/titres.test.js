@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { titrer, NOMBRE } from "../maquettes/titres.js";
+import { titrer, NOMBRE } from "../jeu/titres.js";
 
 const s = (o) => ({ kills: 0, deaths: 0, limbs: 0, feats: 0, best: 0, heads: 0, wild: 0, par: {}, fate: {}, kind: {}, ...o });
 

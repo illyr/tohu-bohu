@@ -1,4 +1,4 @@
-// A player's totals from the games kept on this machine (maquettes/rapports.js « historique », user 02/12): one first name is one player (several may play on one machine);
+// A player's totals from the games kept on this machine (jeu/rapports.js « historique », user 02/12): one first name is one player (several may play on one machine);
 // the games with at least one bot apart from those between humans only. A game given up counts as played and lost.
 const cle = (n) => String(n ?? "").trim().toLowerCase();
 const vide = () => ({ parties: 0, victoires: 0, abandons: 0, points: 0, kills: 0, morts: 0, membres: 0, exploits: 0, serie: 0, minutes: 0 });

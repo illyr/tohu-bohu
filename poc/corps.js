@@ -1,7 +1,7 @@
-// The 8 playable species with no polygon: the game's pieces (maquettes/especes.js) rewritten as signed distances, on the same rig of pivots
+// The 8 playable species with no polygon: the game's pieces (jeu/especes.js) rewritten as signed distances, on the same rig of pivots
 // (torso at the hip, head, two arms, two legs, tail, weapon), so the head and each limb are a shape of their own: cut one, the stump bleeds and the piece lies in front.
 // JS describes each piece as a list of primitives and writes the GLSL; the shader sphere-traces them (bestioles.js's pipeline). Plain WebGL2, no library.
-// Shared by poc/joueurs.html (the POC) and the game (maquettes/heros.js): the shapes, their GLSL, the one shader (GAME 1: the heroes alone, over the world, posed by the game)
+// Shared by poc/joueurs.html (the POC) and the game (jeu/heros.js): the shapes, their GLSL, the one shader (GAME 1: the heroes alone, over the world, posed by the game)
 import { NEAR, FAR } from "./particules.js";
 // ---- little 3D maths, for placing primitives (three.js's order: scale, then the ops one after the other)
 const rot = (ax, a) => { const c = Math.cos(a), s = Math.sin(a); return ax === "x" ? [[1, 0, 0], [0, c, -s], [0, s, c]] : ax === "y" ? [[c, 0, s], [0, 1, 0], [-s, 0, c]] : [[c, -s, 0], [s, c, 0], [0, 0, 1]]; };
@@ -376,7 +376,7 @@ out vec4 o;
 #if GAME
 uniform float FPW; // the weapon's scale in the paws in the eye (0, unset, reads as 1)
 uniform int fly[8]; // the cut pieces flying off, thrown by the game where it likes (a bit a piece, 1..5; their frames in F); 64: the player's paws in the first person, nothing else
-uniform vec3 SUN; uniform vec3 FOGC; uniform vec2 FOGR; uniform float CN, CF; // in the game (maquettes/heros.js): its sun, its fog (colour, near, far), its camera's near and far
+uniform vec3 SUN; uniform vec3 FOGC; uniform vec2 FOGR; uniform float CN, CF; // in the game (jeu/heros.js): its sun, its fog (colour, near, far), its camera's near and far
 vec3 tone(vec3 c); // and its film curve, written by the game
 #else
 const vec3 SUN = normalize(vec3(-0.45, 0.75, 0.55));

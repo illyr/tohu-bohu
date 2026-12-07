@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { NIVEAUX, niveauLu } from "../maquettes/niveaux.js";
+import { NIVEAUX, niveauLu } from "../jeu/niveaux.js";
 
 test("le niveau vient de l'URL, sinon Normal", () => {
   assert.equal(niveauLu(new URLSearchParams("niveau=facile")), "facile");

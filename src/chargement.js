@@ -26,9 +26,9 @@ export const retenir = (memo, cle, froid, etapes, pris) => {
 
 // ---- the screen
 const CSS = `
-@font-face { font-family: "Lilita One"; src: url(${new URL("../maquettes/fonts/lilita-one.woff2", import.meta.url)}) format("woff2"); }
-@font-face { font-family: "Fredoka"; src: url(${new URL("../maquettes/fonts/fredoka.woff2", import.meta.url)}) format("woff2"); font-weight: 300 700; }
-@font-face { font-family: "Shantell Sans"; src: url(${new URL("../maquettes/fonts/shantell-sans.woff2", import.meta.url)}) format("woff2"); font-weight: 300 800; }
+@font-face { font-family: "Lilita One"; src: url(${new URL("../jeu/fonts/lilita-one.woff2", import.meta.url)}) format("woff2"); }
+@font-face { font-family: "Fredoka"; src: url(${new URL("../jeu/fonts/fredoka.woff2", import.meta.url)}) format("woff2"); font-weight: 300 700; }
+@font-face { font-family: "Shantell Sans"; src: url(${new URL("../jeu/fonts/shantell-sans.woff2", import.meta.url)}) format("woff2"); font-weight: 300 800; }
 .chg { position: fixed; inset: 0; z-index: 1000; display: grid; place-items: center; background: radial-gradient(circle at 50% 40%, #2e2440, #16111f 70%); color: #f6f2ff; font: 500 15px/1.4 Fredoka, system-ui, sans-serif; transition: opacity 0.4s; }
 .chg.fin { opacity: 0; pointer-events: none; }
 .chg-boite { width: min(440px, calc(100vw - 32px)); padding: 22px 22px 18px; border-radius: 18px; background: #ffffff0f; border: 1px solid #ffffff2e; backdrop-filter: blur(6px); }

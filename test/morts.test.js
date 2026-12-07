@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { MORTS, mortPar } from "../maquettes/morts.js";
+import { MORTS, mortPar } from "../jeu/morts.js";
 
 const ESPECES = ["Morse", "Manchot", "Fennec", "Varan", "Bouquetin", "Chouette", "Grenouille", "Lapin"];
 

@@ -1,7 +1,7 @@
 // The 8 playable species with no polygon (their shapes and shader: corps.js), each death, each wound, on a stage to try them
 import { bits, NEAR, FAR } from "./particules.js";
 import { Chargement, programme, gpuFini } from "../src/chargement.js";
-import { MORTS, mortPar } from "../maquettes/morts.js";
+import { MORTS, mortPar } from "../jeu/morts.js";
 import { MORT, STUN, deathT, deathR, rot, mul, app, add, I3, mv, RX, RY, RZ, place, tf, ellZ, E, S0, Bx, Y, Rc, N, chain, cone, digits, lin, PAL, PROP, WOUND, BONE, palette, BLACK, VIOLET, CREAM, WOOD, STONE, GM, SPECIES, balls, hull, moved, mirror, around, f, v3, isI, m3, local, stmt, piece, eyeOf, HOME, DSP, DSPK, dsp, EDUR, EREADY, STILL, species, glslWho, WHO, SPAN, HIT, MAXHIT, NPUD, FS } from "./corps.js";
 // the GPU's work, before play: the shader read, then built by the GPU at its first draw (≈ 20 s the first time, then kept on disk)
 const ch = new Chargement({ titre: "Héros en courbes", etapes: [

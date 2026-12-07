@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { souder } from "../maquettes/soudure.js";
+import { souder } from "../jeu/soudure.js";
 
 test("les sommets identiques partagés, les autres gardés", () => {
   // two triangles sharing an edge (vertices 1=3, 2=4), and vertex 5 alike in position but not in normal

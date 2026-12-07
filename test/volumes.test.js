@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { BASE, SECTIONS, gains, lire } from "../maquettes/volumes.js";
+import { BASE, SECTIONS, gains, lire } from "../jeu/volumes.js";
 
 test("par défaut, tout à 100 % : le mélange de BASE, voix au-dessus, ambiance au fond", () => {
   const g = gains(lire()); // sans localStorage (node) : les valeurs par défaut

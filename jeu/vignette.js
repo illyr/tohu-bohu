@@ -289,7 +289,7 @@ addEventListener("keydown", (e) => {
   }
 });
 
-// ---- the fire walls: along every border, the centre's square and the diagonals from its corners out, giant fire halos as tall as the wall (maquettes/voxelfx.js HALO, the user's pick 2026-12-01), in the colour of the territory beyond (green the campagne, orange the desert, gold the mountain, glacier blue the cold); 20 m high at most and half see-through (user 2026-12-01), a big one every 2.4 m, overlapping, smaller ones rising off the ground; a diagonal has two rows, one per side's colour, each seen only from the other side: whichever side you stand, a border burns in the colour beyond it; seen through, the next world; not a wall to the feet (after the bake: it is no ground)
+// ---- the fire walls: along every border, the centre's square and the diagonals from its corners out, giant fire halos as tall as the wall (jeu/voxelfx.js HALO, the user's pick 2026-12-01), in the colour of the territory beyond (green the campagne, orange the desert, gold the mountain, glacier blue the cold); 20 m high at most and half see-through (user 2026-12-01), a big one every 2.4 m, overlapping, smaller ones rising off the ground; a diagonal has two rows, one per side's colour, each seen only from the other side: whichever side you stand, a border burns in the colour beyond it; seen through, the next world; not a wall to the feet (after the bake: it is no ground)
 const FIRE = { campagne: "#5CFF5A", desert: "#FF7418", montagne: "#FFC21E", froid: "#38A8FF" }; // the cold's glacier blue: a white one melted into the snow (user 2026-12-01)
 const veil = new THREE.Mesh(new THREE.BufferGeometry(), vx.haloMaterial({ time: { value: 0 }, dens: { value: 0.5 }, size: { value: 1 } }));
 {

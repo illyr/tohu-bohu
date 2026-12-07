@@ -30,6 +30,6 @@ test("each rule of the charte", () => {
 
 test("every phrase of the game follows the charte", () => {
   const dir = new URL("../", import.meta.url), bad = [];
-  for (const d of ["maquettes", "src"]) for (const f of readdirSync(new URL(d, dir))) if (f.endsWith(".js")) bad.push(...textes(readFileSync(new URL(`${d}/${f}`, dir), "utf8"), `${d}/${f}`).filter((p) => p.fautes.length));
+  for (const d of ["jeu", "src"]) for (const f of readdirSync(new URL(d, dir))) if (f.endsWith(".js")) bad.push(...textes(readFileSync(new URL(`${d}/${f}`, dir), "utf8"), `${d}/${f}`).filter((p) => p.fautes.length));
   assert.deepEqual(bad.map((p) => `${p.fichier}:${p.ligne} ${p.fautes.map((f) => f.regle).join(", ")} : ${p.texte.slice(0, 80)}`), []);
 });

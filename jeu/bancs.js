@@ -248,10 +248,10 @@ export const bancs = ({ renderer, scene, camera, rendre, view, me, isBody, jeu, 
 
   // ---- 5 Textes: the sources the page loaded (the game's own modules), every phrase, its faults first
   let lus = [];
-  const sources = () => [...new Set(performance.getEntriesByType("resource").map((r) => r.name.split("?")[0]).filter((u) => /\/(maquettes|src)\/[^/]+\.js$/.test(u)))];
+  const sources = () => [...new Set(performance.getEntriesByType("resource").map((r) => r.name.split("?")[0]).filter((u) => /\/(jeu|src)\/[^/]+\.js$/.test(u)))];
   const lire = async (force) => {
     if (lus.length && !force) return montrer();
-    lus = (await Promise.all(sources().map(async (u) => textes(await (await fetch(u, { cache: "no-store" })).text(), u.replace(/^.*\/(maquettes|src)\//, "$1/"))))).flat();
+    lus = (await Promise.all(sources().map(async (u) => textes(await (await fetch(u, { cache: "no-store" })).text(), u.replace(/^.*\/(jeu|src)\//, "$1/"))))).flat();
     montrer();
   };
   const montrer = () => {
