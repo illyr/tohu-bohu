@@ -16,8 +16,6 @@ import { garder, machine, consoleLue, partieGarder, joueeGarder, historiqueLu, V
 import { statsDe } from "../src/stats.js";
 import { defile } from "./defile.js";
 
-fiche.prepare(); // the sheet's own renderer and hero shader, built during the loading rather than at the first sheet
-
 // how a game ends (user 02/12): « score » = the first team to GOAL, within a limit of 5 to 60 min (20 by default); « temps » = the best team after 5 to 60 min (10 by default);
 // when the time runs out the leading team wins, a tie → the next point wins
 const finLue = (m) => { try { m ??= JSON.parse(sessionStorage.getItem("disc-fin")); } catch {} const mins = (v, d) => Math.max(5, Math.min(60, Math.round(+v || d))); return { mode: m?.mode === "temps" ? "temps" : "score", min: mins(m?.min, 10), lim: mins(m?.lim, 20) }; };
@@ -37,6 +35,7 @@ const propre = (n) => (typeof n === "string" ? n.replace(/[\u0000-\u001f\u007f<>
 const prenomLu = () => { try { return propre(localStorage.getItem("disc-prenom") ?? ""); } catch { return ""; } };
 
 export const accueil = (jeu) => {
+  setTimeout(fiche.prepare); // the sheet's renderer once the game is loaded, not during it: its WebGL context waited ~55 s behind the cold hero shaders, the page frozen at 10 % (07/12, laptop + a tester's Chrome)
   const TEAM = { Froid: [nom("froid", "du"), "#8fd0ff"], Désert: [nom("desert", "du"), "#f0b050"], Montagne: [nom("montagne", "du"), "#c0a080"], Campagne: [nom("campagne", "du"), "#7ad060"] }; // as the game's board
   document.head.append(Object.assign(document.createElement("style"), { textContent: CSS + NIVEAUX_CSS + fiche.CSS + LEGENDE_CSS + REGLES_CSS }));
   const root = Object.assign(document.createElement("div"), { id: "accueil" }), carte = Object.assign(document.createElement("div"), { id: "carte-vue" }), sheet = Object.assign(document.createElement("div"), { id: "fiche" });

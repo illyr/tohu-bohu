@@ -331,11 +331,11 @@ export const heros = (renderer, after = Promise.resolve()) => { // after: anothe
   };
   const show = () => { for (let k = kept.length - 1; k >= 0; k--) { const [o, key, val] = kept[k]; o[key] = val; } kept.length = 0; };
 
-  // built in the background (then kept on disk); the old bodies show till then. All at once where the GPU builds them on its own threads, else one by one,
-  // the page breathing between them (each blocks the GPU a few seconds on a weak one: all in one go, Chrome took it for a hang)
+  // built in the background (then kept on disk); the old bodies show till then. By lots, the page breathing between them, even where the GPU builds
+  // on its own threads: each blocks the GPU a few seconds on a weak one, all 16 at once held it ~55 s cold (07/12: the laptop, a tester's Chrome frozen at 10 %)
   const jobs = Array.from({ length: 16 }, (_, j) => () => programme(gl, VS, src(j >> 3, j & 7), { a: 0 }));
-  const all = after.catch(() => {}).then(() => gl.getExtension("KHR_parallel_shader_compile") ? Promise.all(jobs.map((f) => f()))
-    : jobs.reduce((a, f) => a.then(async (ps) => { await new Promise((ok) => setTimeout(ok, 30)); return [...ps, await f()]; }), Promise.resolve([])));
+  const LOT = gl.getExtension("KHR_parallel_shader_compile") ? 4 : 1; // laptop cold 07/12: 16 at once 90 s load, 55 s with no frame; by 8 75 s, 21 s; by 4 90 s, 11 s; one by one 164 s, 5 s
+  const all = after.catch(() => {}).then(async () => { const ps = []; for (let k = 0; k < jobs.length; k += LOT) { await new Promise((ok) => setTimeout(ok, 30)); ps.push(...(await Promise.all(jobs.slice(k, k + LOT).map((f) => f())))); } return ps; });
   out.load = all.then(async (ps) => {
     for (const p of ps) {
     gl.useProgram(p); gl.bindVertexArray(vao); gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.enable(gl.SCISSOR_TEST); gl.scissor(0, 0, 1, 1);
