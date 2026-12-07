@@ -3,6 +3,7 @@
 // then « Jouer »: 3 2 1 and the game (vignette.js lancer). The end plays the fountain's ceremony (cine.js), then the recap; « Retour à la room » or, for the host, « Revanche ». The sheets and the big map open
 // over the room at once, a clear button back. The host decides everything; the others send it their clicks.
 import { newRoomCode, hostRoom, joinRoom, canalEtat, simule } from "../src/net.js";
+import { JEU } from "../src/version.js";
 import { portraits, portrait, SPECIES } from "./portraits.js";
 import { drawWorld, LEGENDE, LEGENDE_CSS } from "./plan-monde.js";
 import { HOME, nom } from "./carte.js";
@@ -126,7 +127,7 @@ export const accueil = (jeu) => {
       let link = null;
       const peer = joinRoom(code, {
         onOpen: (c) => { link = lien = c; pongT = performance.now(); c.etat = canalEtat(c, (b) => reseau.recu?.etat(b, HOST)); waiting = null; act = (m) => c.send(m); if (prenom) act({ t: "nom", n: prenom }); },
-        onData: (m) => { if (m?.t === "exclu") { link.fini = true; lien = null; act = () => {}; waiting = "L'hôte t'a retiré de la room : recharge la page pour revenir"; show(); return void setTimeout(() => peer.destroy(), 500); } if (m?.t === "J") return void reseau.recu?.evt(m.e, HOST); if (m?.t === "P") return void pong(m.k); state = m.state; me = m.you; show(); if (state.go && state.go !== played) { if (pickDe(me)) play(); else played = state.go; } }, // arrived during a game (a reload too): the next one
+        onData: (m) => { if (m?.t === "version") { link.fini = true; lien = null; act = () => {}; waiting = `L'hôte a une autre version du jeu (${m.v}, toi ${JEU}) : rechargez la page tous les deux (Cmd+Shift+R)`; show(); return void setTimeout(() => peer.destroy(), 500); } if (m?.t === "exclu") { link.fini = true; lien = null; act = () => {}; waiting = "L'hôte t'a retiré de la room : recharge la page pour revenir"; show(); return void setTimeout(() => peer.destroy(), 500); } if (m?.t === "J") return void reseau.recu?.evt(m.e, HOST); if (m?.t === "P") return void pong(m.k); state = m.state; me = m.you; show(); if (state.go && state.go !== played) { if (pickDe(me)) play(); else played = state.go; } }, // arrived during a game (a reload too): the next one
         onClose: () => { if (link?.fini) return; if (link) link.fini = true; act = () => {}; lien = null; waiting = "L'hôte est parti : on attend qu'il revienne…"; if (inGame && !recap.classList.contains("on")) { toast("L'hôte a quitté la partie : retour à la room"); home(); } show(); peer.destroy(); setTimeout(join, 2000); },
         onError: (e) => { waiting = e.type === "peer-unavailable" ? "En attente de l'hôte…" : `Erreur réseau : ${e.type}`; show(); if (!link) { peer.destroy(); setTimeout(join, 2000); } },
       }, RELIABLE);

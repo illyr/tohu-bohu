@@ -4,7 +4,13 @@ Jeu de combat d'animaux dans le navigateur, en Three.js. Huit espèces (morse, m
 grenouille, lapin) se battent sur une carte à quatre territoires autour d'un centre neutre. On prend les monuments, on démembre, on évite les zones à risque (éboulement, avalanche, crues, pont qui s'effondre),
 et la partie se gagne aux points (la première équipe à 100, 20 min au plus par défaut) ou au temps (5 à 60 min, réglé dans la room ; égalité → mort subite). Le barème suit le nombre de joueurs.
 
-## Lancer
+## Jouer en ligne
+
+https://illyr.github.io/tohu-bohu/ : rien à installer, il suffit d'un navigateur récent (Chrome conseillé) et d'Internet. « Copier le lien » dans la room donne l'adresse à envoyer aux autres joueurs.
+
+Chaque envoi sur `main` publie une nouvelle version (le workflow `.github/workflows/pages.yml` lance `scripts/pages.py`). Chaque module est tagué `?v=<commit>`, donc un navigateur ne mélange jamais deux versions. `src/version.js` porte ce numéro, et l'hôte refuse un invité qui n'a pas le même : l'invité voit « L'hôte a une autre version du jeu… rechargez la page tous les deux ». En local, la version est `dev`.
+
+## Lancer en local
 
 ```sh
 npm start

@@ -57,4 +57,4 @@ La liste courte, tirée de `journal-todo.md` après le ménage du 02/12. Le dét
 
 ## Publication
 
-25. Rien n'est publié avant la fin du remaniement de la carte.
+25. Le jeu est jouable en ligne sur https://illyr.github.io/tohu-bohu/ ; chaque envoi sur `main` le met à jour (07/12).

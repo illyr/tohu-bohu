@@ -1,5 +1,6 @@
 // Rooms over WebRTC between the players' browsers. The PeerJS public broker (0.peerjs.com) only
 // introduces them to each other; the game itself goes peer to peer. Peer comes from index.html.
+import { JEU } from "./version.js";
 const PREFIX = "disc-arena-";
 // Whole states go over it, each replacing the last: a lost one need not be sent again.
 const OPTIONS = { serialization: "json", reliable: false };
@@ -44,6 +45,7 @@ export function hostRoom(code, { onOpen, onJoin, onData, onLeave, onError }) {
   peer.on("open", onOpen);
   peer.on("error", onError);
   peer.on("connection", (conn) => {
+    if (conn.metadata?.v !== JEU) return void conn.on("open", () => { conn.send({ t: "version", v: JEU }); setTimeout(() => conn.close(), 1000); }); // another deploy of the game: told, never let in
     const got = lent(conn, (data) => onData(conn, data));
     conn.on("open", () => onJoin(conn));
     conn.on("data", got);
@@ -57,7 +59,7 @@ export function joinRoom(code, { onOpen, onData, onClose, onError }, options = O
   addEventListener("pagehide", () => peer.destroy(), { once: true });
   peer.on("error", onError);
   peer.on("open", () => {
-    const conn = peer.connect(PREFIX + code, options);
+    const conn = peer.connect(PREFIX + code, { ...options, metadata: { v: JEU } });
     conn.on("open", () => onOpen(conn));
     conn.on("data", lent(conn, onData));
     conn.on("close", onClose);

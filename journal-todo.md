@@ -666,4 +666,5 @@ Tenu à jour à chaque séance. Les plus récents en haut de chaque partie. ✅ 
 
 ## Publication
 
-- ⏳ Rien n'est publié tant que le remaniement de la carte n'est pas fini.
+- ✅ **Dépôt public du code (07/12)** : « créer un repo git tohu-bohu … public sur mon compte perso » → https://github.com/illyr/tohu-bohu, licence PolyForm Noncommercial 1.0.0 (« les gens sont libres mais pas de se faire de l'argent avec »). L'ancien dossier `disc-arena` est supprimé ; l'ancien dépôt `illyr/disc-arena` est à supprimer (il faut le droit `delete_repo`). Le jeu lui-même n'est toujours pas hébergé.
+- ✅ **Jouable en ligne (07/12)** : « exposer le jeux grâce à github-pages » → https://illyr.github.io/tohu-bohu/. Le workflow `pages.yml` lance `scripts/pages.py`, qui tague chaque module `?v=<commit>` : un navigateur ne mélange pas deux versions malgré les 10 min de cache de Pages. `src/version.js` porte la version ; l'hôte refuse l'invité d'une autre version et lui dit de recharger (testé à trois onglets : Pages contre Pages entre, dev contre Pages est refusé). L'ancien dépôt `illyr/disc-arena` est supprimé (07/12).
