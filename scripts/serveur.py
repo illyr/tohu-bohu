@@ -19,5 +19,5 @@ class Serveur(http.server.ThreadingHTTPServer):
 
 racine = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 port = int(sys.argv[1]) if len(sys.argv) > 1 else 8000
-print(f"http://localhost:{port}/maquettes/monde.html", flush=True)
+print(f"http://localhost:{port}/", flush=True)
 Serveur(("", port), functools.partial(Fichiers, directory=racine)).serve_forever()

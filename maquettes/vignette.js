@@ -1854,8 +1854,8 @@ const DO_ICON = { // each species' action on its button
 const hud = Object.assign(document.createElement("div"), { id: "hud" });
 hud.innerHTML = `<style>
 #hud { position: fixed; inset: 0; pointer-events: none; font: 600 14px/1.2 Fredoka, system-ui, sans-serif; color: #fff; -webkit-font-smoothing: antialiased; } /* thin and light on purpose (user, 2026-11-30: « moins de gras, plus de finesse »): 1 px edges, glass panels, no ink outlines */
-@font-face { font-family: "Lilita One"; src: url(fonts/lilita-one.woff2) format("woff2"); }
-@font-face { font-family: "Fredoka"; src: url(fonts/fredoka.woff2) format("woff2"); font-weight: 300 700; }
+@font-face { font-family: "Lilita One"; src: url(${new URL("fonts/lilita-one.woff2", import.meta.url)}) format("woff2"); }
+@font-face { font-family: "Fredoka"; src: url(${new URL("fonts/fredoka.woff2", import.meta.url)}) format("woff2"); font-weight: 300 700; }
 #hud { --ink: #241a2c; --gold: #FFD84A; --edge: #ffffff2e; --glass: #1c1626a8; }
 #hud .box, #hud .panel { border: 1px solid var(--edge); border-radius: 14px; background: var(--glass); backdrop-filter: blur(6px); box-shadow: 0 6px 22px #0000004d; }
 #hud .box { position: absolute; padding: 6px; }

@@ -381,9 +381,9 @@ ${trophees(R.rows, who)}${courbe(R, sum)}
 };
 
 const CSS = `
-@font-face { font-family: "Lilita One"; src: url(fonts/lilita-one.woff2) format("woff2"); }
-@font-face { font-family: "Fredoka"; src: url(fonts/fredoka.woff2) format("woff2"); font-weight: 300 700; }
-@font-face { font-family: "Shantell Sans"; src: url(fonts/shantell-sans.woff2) format("woff2"); font-weight: 300 800; }
+@font-face { font-family: "Lilita One"; src: url(${new URL("fonts/lilita-one.woff2", import.meta.url)}) format("woff2"); }
+@font-face { font-family: "Fredoka"; src: url(${new URL("fonts/fredoka.woff2", import.meta.url)}) format("woff2"); font-weight: 300 700; }
+@font-face { font-family: "Shantell Sans"; src: url(${new URL("fonts/shantell-sans.woff2", import.meta.url)}) format("woff2"); font-weight: 300 800; }
 body.accueil > :not(canvas, #accueil, #carte-vue, #stats, #regles, #fiche, #recap, #compte, #raccourcis, #coin, #volumes, #perf, #recette, .toast-rapport, .defile-ui) { display: none !important; }
 #accueil, #carte-vue, #stats, #recap { --ink: #f6f2ff; --dim: #d6cde6; --gold: #ffd84a; --night: #140f22; color: var(--ink); font: 600 16px/1.4 Fredoka, system-ui, sans-serif; -webkit-font-smoothing: antialiased; box-sizing: border-box; }
 #accueil *, #carte-vue *, #stats *, #recap * { box-sizing: border-box; }

@@ -1,5 +1,45 @@
 <!doctype html>
-<meta charset="utf-8">
-<title>Tohu-Bohu</title>
-<link rel="icon" href="maquettes/portraits/fennec-tete.png">
-<script>location.replace("maquettes/monde.html" + location.search);</script>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tohu-Bohu</title>
+  <link rel="icon" href="maquettes/portraits/fennec-tete.png">
+  <style>
+    html, body { margin: 0; height: 100%; overflow: hidden; background: #bcd3e6; font: 14px/1.4 system-ui, sans-serif; }
+  </style>
+  <script type="importmap">
+    { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/" } }
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
+</head>
+<body data-box="-165,-165,165,165" data-zone="centre,desert,froid,montagne,campagne" data-at="40,-1,-90,0">
+  <!-- rapports.js first: the console kept from the start -->
+  <script type="module">import "./maquettes/rapports.js"; import { helpKey } from "./maquettes/raccourcis.js"; helpKey(new URLSearchParams(location.search).has("debug"));</script>
+  <script type="module">import { reglagesSon } from "./maquettes/volumes.js"; import { sons } from "./maquettes/sons.js"; import { musique } from "./maquettes/musique.js"; reglagesSon({ sons, musique });</script>
+  <script type="module">
+    // one loading for all (user 02/12): the screen up before anything heavy, the game's own steps (vignette.js), the shaders, the picture fitted to the machine
+    import { Chargement } from "./src/chargement.js";
+    const heads = ["morse", "manchot", "fennec", "varan", "bouquetin", "chouette", "grenouille", "lapin"];
+    window.chargement = new Chargement({
+      titre: "Tohu-Bohu",
+      deco: heads.map((h, k) => `<img src="maquettes/portraits/${h}-tete.png" alt="" style="animation-delay:${(k * 0.12).toFixed(2)}s">`).join(""),
+      etapes: [
+        { nom: "modeles", texte: "Modelage des arbres, des plantes et des bêtes", ms: [4000, 1800] },
+        { nom: "territoires", texte: "Construction du centre et des quatre territoires", ms: [2000, 1200] },
+        { nom: "lissage", texte: "Lissage du monde et de sa lumière", ms: [1500, 600] },
+        { nom: "vie", texte: "Les bêtes prennent place", ms: [600, 300] },
+        { nom: "monstres", texte: "Sculpture des monstres", ms: [2500, 1500] },
+        { nom: "shaders", texte: "Préparation de la carte graphique", ms: [25000, 300], fige: true },
+        { nom: "reglage", texte: "Réglage de l'image pour ta machine", ms: [1500, 1000] },
+      ],
+    });
+    await window.chargement.vers("modeles");
+    // the room is the way in (user 02/12): its module (sheets, maps) loads during the game's own loading, and opens the moment the world is ready
+    const debug = new URLSearchParams(location.search).has("debug"), front = !debug && import("./maquettes/accueil.js"), rq = new URLSearchParams(location.search).get("recette"); // ?recette=<scénario|campagne|tout> : la recette (recette.js) une fois la room ouverte
+    const jeu = await import("./maquettes/vignette.js");
+    if (front) (await front).accueil(jeu);
+    if (rq !== null) (await import("./maquettes/recette.js")).recette.jouer(rq || "tout");
+  </script>
+</body>
+</html>

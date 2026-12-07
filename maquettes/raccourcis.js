@@ -62,7 +62,7 @@ export const helpKey = (dev = false) => { // the panel, H to open or close it (t
   panel.addEventListener("click", (e) => { if (e.target === panel || e.target.closest(".fermer")) open(false); }); // outside the box, or the button
   button.addEventListener("click", (e) => { e.stopPropagation(); open(true); });
   addEventListener("keydown", (e) => { if (e.code === "Escape") open(false); if (e.code === "KeyH" && !e.repeat) open(!panel.classList.contains("ouvert")); if (e.code === "KeyP" && !e.repeat && !dev && !document.body.classList.contains("accueil")) swap.click(); }); // P in game only, not in the room (user 02/12)
-  const swap = dev ? Object.assign(document.createElement("a"), { id: "mode-debug", className: "coin-btn", href: "monde.html", textContent: "Room", title: "Quitter le mode debug, retour à la room" })
+  const swap = dev ? Object.assign(document.createElement("a"), { id: "mode-debug", className: "coin-btn", href: "./", textContent: "Room", title: "Quitter le mode debug, retour à la room" })
     : Object.assign(document.createElement("button"), { id: "mode-debug", className: "coin-btn", innerHTML: `${ICONES.debug}Debug<kbd>P</kbd>`, title: "Les images par seconde par-dessus la partie, sans la quitter (P) ; encore une fois : fermé", onclick: (e) => { e.currentTarget.classList.toggle("on"); e.currentTarget.blur(); dispatchEvent(new Event("tohu-debug")); } }); // user 02/12: a way to the debug next to H, without leaving the game
   document.body.append(panel); coin().append(button, swap);
 };

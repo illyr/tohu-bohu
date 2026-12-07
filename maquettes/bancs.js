@@ -75,7 +75,7 @@ export const bancs = ({ renderer, scene, camera, rendre, view, me, isBody, jeu, 
 <div class="row" style="margin-top:6px"><button class="photo">Photo A</button><button class="ab">Comparer A / maintenant</button><button class="pov">Point de vue de A</button></div><div class="dim abinfo"></div>`);
   const net = panneau(`<b>Réseau</b>
 <h4>Ce qu'ont mesuré les parties</h4><div class="row"><button class="parties">Parties</button><button class="rapports">Rapports</button><button class="plantages">Plantages</button></div>
-<h4>Ouvrir une room avec du lag simulé</h4><div class="row">${[["Sans lag", ""], ["Bon", "lag=40&gigue=5"], ["Moyen", "lag=100&gigue=20&perte=2"], ["Mauvais", "lag=200&gigue=60&perte=5"]].map(([n, q]) => `<a href="monde.html${q ? `?${q}` : ""}" target="_blank"><button>${n}</button></a>`).join("")}</div>
+<h4>Ouvrir une room avec du lag simulé</h4><div class="row">${[["Sans lag", ""], ["Bon", "lag=40&gigue=5"], ["Moyen", "lag=100&gigue=20&perte=2"], ["Mauvais", "lag=200&gigue=60&perte=5"]].map(([n, q]) => `<a href="./${q ? `?${q}` : ""}" target="_blank"><button>${n}</button></a>`).join("")}</div>
 <div class="dim" style="margin-top:6px">Une room par onglet : l'hôte dans le premier, puis son lien dans un deuxième onglet pour jouer à deux sur cette machine. Options d'adresse : <code>?lag=</code> <code>?gigue=</code> <code>?perte=</code> <code>?interp=</code> <code>?sonde</code>.</div>`);
   const txt = panneau(`<b>Textes</b><div class="dim">toutes les phrases du jeu, contrôlées selon la charte (${REGLES_NOMS.join(", ")}) ; <code>npm test</code> lance le même contrôle</div>
 <div class="row" style="margin-top:8px"><button class="lire">Relire les textes</button></div><label><input type="checkbox" class="seules"> Seulement les fautes</label><input class="filtre" placeholder="Chercher…" style="box-sizing:border-box;width:100%;margin-top:6px;padding:4px 8px;border-radius:10px;border:1px solid #ffffff40;background:#ffffff12;color:#fff;font:inherit"><div class="dim bilan" style="margin-top:6px"></div>`);
@@ -335,7 +335,7 @@ export const bancs = ({ renderer, scene, camera, rendre, view, me, isBody, jeu, 
   const CAMP = ["État des lieux", "Chargement", "Room", "Une partie", "Actions", "Morts", "Règles et textes", "Équilibre", "Perf", "Réseau", "Son"];
   const err = bar.querySelector("i.err"), erreurs = () => (err.textContent = consoleLue().filter((x) => x.k === "error" || x.k === "erreur").length || "");
   setInterval(erreurs, 2000);
-  const onglet = (q) => open(`monde.html?recette=${encodeURIComponent(q)}`, "_blank");
+  const onglet = (q) => open(`./?recette=${encodeURIComponent(q)}`, "_blank");
   const recLire = async () => {
     const { recette: R, derniers } = await import("./recette.js"), d = derniers(), quand = (t) => new Date(t).toLocaleString("fr-FR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
     rec.querySelector(".r-liste").innerHTML = CAMP.map((n, c) => { const l = R.scenarios.filter((x) => x.c === c); return l.length ? `<h4>${c} ${esc(n)} <button data-rc="${c}" title="toute la campagne">▶</button></h4>${l.map((x) => { const r = d[x.id]; return `<div class="scn" title="${esc(x.oracle)}"><span class="${r ? (r.ok ? "ok" : "ko") : ""}">${r ? (r.ok ? "✓" : "✗") : "·"}</span><span>${esc(x.nom)}${x.page === "room" ? " ↗" : ""}<br><small>${r ? `${quand(r.quand)} · ${esc(r.lignes.find((y) => y[0] === "ko")?.[1] ?? `${r.lignes.length} vérifications`)}` : "jamais joué"}</small></span><button data-rs="${x.id}">▶</button></div>`; }).join("")}` : ""; }).join("");
