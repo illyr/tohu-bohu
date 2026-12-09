@@ -32,6 +32,8 @@ La liste courte, tirée de `journal-todo.md` après le ménage du 02/12. Le dét
 
 ## Gameplay
 
+- Rééquilibrer (duels du banc Équilibre) depuis que bras et jambes ont 20 % de la vie au lieu de 35 % (10/12 : un membre ne tombait presque jamais).
+
 7. Centre neutre avec ses propres appâts et avantages.
 8. Rebonds sur certains matériaux de chaque région.
 9. Réflexes lents : pouvoir gagner par le monde ou par un style de jeu.

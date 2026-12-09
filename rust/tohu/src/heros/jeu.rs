@@ -28,7 +28,8 @@ fn ouvrir(mut commands: Commands, assets: Res<AssetServer>, mut a: Fabrique) {
     let tex = |a: &mut Fabrique, w: u32, h: u32, d: u32, dim, fmt, px: &[u8]| a.images.add(Image::new_fill(Extent3d { width: w, height: h, depth_or_array_layers: d }, dim, px, fmt, RenderAssetUsages::RENDER_WORLD));
     let sm = tex(&mut a, 1, 1, 1, TextureDimension::D2, TextureFormat::Rgba32Float, &[0; 16]);
     let sdf = tex(&mut a, 1, 1, 1, TextureDimension::D3, TextureFormat::R16Float, &[0; 2]);
-    let ht = tex(&mut a, MAXHIT as u32 * 3, 8, 1, TextureDimension::D2, TextureFormat::Rgba32Float, &[0; 16]); // no wound yet (lot 3d)
+    let ht = Image::new_fill(Extent3d { width: MAXHIT as u32 * 3, height: 8, depth_or_array_layers: 1 }, TextureDimension::D2, &[0; 16], TextureFormat::Rgba32Float, RenderAssetUsages::default()); // no wound yet; kept on the CPU too: dessiner writes each body's row into it (RENDER_WORLD alone drops it after the first upload: no wound ever shown)
+    let ht = a.images.add(ht);
     commands.insert_resource(Outils { cube: a.meshes.add(Cuboid::new(2.0, 2.0, 2.0)), sm, ht, sdf });
     commands.insert_resource(Lay(lay));
     commands.insert_resource(Fige(None));

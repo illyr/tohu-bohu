@@ -230,7 +230,7 @@ pub fn blesser(v: &mut Vie, e: &ArmeEsp, k: usize, c: &Coup) -> bool {
     let dmg = s.damage * c.power * matter * if head { 2.0 } else { 1.0 } * if kind == Mal::Cut && k == TORSE { 0.5 } else { 1.0 };
     (v.by, v.by_t) = (c.by, 0.0);
     let b = &mut v.bouts[k];
-    if b.hp.is_none() { b.full = e.build.life * if k == TORSE { 1.0 } else if head { 0.7 } else { 0.35 }; b.hp = Some(b.full); }
+    if b.hp.is_none() { b.full = e.build.life * if k == TORSE { 1.0 } else if head { 0.7 } else { 0.2 }; b.hp = Some(b.full); } // an arm or a leg 0.2 (JS 0.35: the body died first, a limb hardly ever fell; user 10/12, balance later)
     let tranche = s.sever && k != TORSE && (e.build.name != "Grand" || head || { b.harpon = !b.harpon; !b.harpon }); // a big build's arm or leg takes two harpoons, its head one
     if b.frozen > 0.0 || tranche { b.frozen = 0.0; let hp = b.hp.unwrap(); harm(v, k, dmg.max(hp), Mal::Shatter, c.v, c.zone); return false; } // the ice breaks at the next blow
     match kind {
