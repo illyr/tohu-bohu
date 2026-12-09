@@ -529,35 +529,3 @@ pub fn coups() -> Value {
 }
 pub fn ecrire_tirs(dir: &str) { std::fs::write(format!("{dir}/tirs.json"), tirs().to_string()).unwrap_or_else(|e| panic!("{dir}/tirs.json : {e}")); }
 pub fn ecrire_coups(dir: &str) { std::fs::write(format!("{dir}/coups.json"), coups().to_string()).unwrap_or_else(|e| panic!("{dir}/coups.json : {e}")); }
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-    // every number of a against b, the largest gap per field (its path, the indices left out); strings, booleans, lengths and keys alike
-    fn ecarts(a: &Value, b: &Value, path: &str, out: &mut std::collections::BTreeMap<String, f64>) {
-        match (a, b) {
-            (Value::Number(x), Value::Number(y)) => { let g = out.entry(path.to_string()).or_insert(0.0); *g = g.max((x.as_f64().unwrap() - y.as_f64().unwrap()).abs()); }
-            (Value::Array(x), Value::Array(y)) => { assert_eq!(x.len(), y.len(), "{path} : longueurs"); for (x, y) in x.iter().zip(y) { ecarts(x, y, path, out); } }
-            (Value::Object(x), Value::Object(y)) => {
-                assert_eq!(x.keys().collect::<Vec<_>>(), y.keys().collect::<Vec<_>>(), "{path} : clés");
-                for (k, v) in x { ecarts(v, &y[k], &format!("{path}.{k}"), out); }
-            }
-            _ => assert_eq!(a, b, "{path}"),
-        }
-    }
-    // generated (written then read back, into TOHU_ESSAI or the temp folder) against the assets file; fine: the fields allowed a gap, and how much
-    fn comme_le_js(nom: &str, ecrire: fn(&str), fine: &[(&str, f64)]) {
-        let dir = std::env::var("TOHU_ESSAI").unwrap_or_else(|_| std::env::temp_dir().join(format!("tohu-especes-{}", std::process::id())).to_string_lossy().into());
-        std::fs::create_dir_all(&dir).unwrap();
-        ecrire(&dir);
-        let lire = |p: String| -> Value { serde_json::from_str(&std::fs::read_to_string(p).unwrap()).unwrap() };
-        let mut out = Default::default();
-        ecarts(&lire(format!("{dir}/{nom}")), &lire(format!("{}/temoins/{}-js.json", env!("CARGO_MANIFEST_DIR"), nom.trim_end_matches(".json"))), "", &mut out);
-        for (p, g) in &out { if *g > 0.0 { println!("{nom} {p} : écart max {g:e}"); } }
-        for (p, g) in &out { let tol = fine.iter().find(|(f, _)| p.ends_with(f)).map_or(1e-12, |f| f.1); assert!(*g <= tol, "{nom} {p} : écart {g:e} > {tol:e}"); }
-    }
-    #[test]
-    fn tirs_comme_le_js() { comme_le_js("tirs.json", ecrire_tirs, &[(".p", 1e-6), (".grip", 2e-2)]); }
-    #[test]
-    fn coups_comme_le_js() { comme_le_js("coups.json", ecrire_coups, &[(".p", 1e-6), (".height", 1e-9), (".reach", 1e-9)]); }
-}

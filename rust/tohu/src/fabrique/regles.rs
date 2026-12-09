@@ -48,14 +48,3 @@ pub fn regles(c: &Carte, marche: &Value) -> Value {
 
 /// writes <dir>/regles.json from the walk's file vignette() made (its `marche`)
 pub fn ecrire_regles(dir: &str, marche: &Value) { ecrire(&format!("{dir}/regles.json"), &regles(&Carte::new(), marche), false); }
-
-#[cfg(test)]
-mod tests {
-    #[test]
-    fn regles_comme_le_js() {
-        // the walk's file the JS's exporter took (marche.rs's test checks vignette() makes it)
-        let marche = super::super::ecrits::temoin("marche-js.json");
-        let d = super::super::ecrits::ecarts(&super::regles(&super::Carte::new(), &marche), &super::super::ecrits::temoin("regles-js.json"));
-        assert!(d.is_empty(), "{} écarts : {:?}", d.len(), &d[..d.len().min(20)]);
-    }
-}

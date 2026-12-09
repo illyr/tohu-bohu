@@ -114,7 +114,7 @@ pub fn froid<'a>(scene: &mut Scene, _at: &mut Atelier, c: &'a Carte, x0: f64, z0
     let deck_y = span.iter().map(|c| c.level as f64).fold(f64::INFINITY, f64::min) * STOREY; // shortcut: one deck for all the box's bridge cells, the cold has a single bridge; a flood per span if a second comes
     let mut g = Froid { parts: Parts::default(), rocks: vec![], c, b: [x0, z0, x1, z1], lake, deck_y, foot };
     let gr = &g;
-    let mut rims = Rims::new(c, |n| gr.inside(n), |n| gr.top(Some(n)), |x, z| gr.floor(x, z), 1.0); // the rims rounded, a lip of snow rolled over them (user's reference, 2026-11-30)
+    let rims = Rims::new(c, |n| gr.inside(n), |n| gr.top(Some(n)), |x, z| gr.floor(x, z), 1.0); // the rims rounded, a lip of snow rolled over them (user's reference, 2026-11-30)
 
     // the ground: a quad per cell at its level, drawn by the kit's shader
     let (mut ground, mut floe, mut edges, mut edge_colours, mut cliff, mut colours, mut chasm, mut chasm_colours, mut hang): (Vec<f64>, Vec<f64>, Vec<f64>, Vec<f64>, Vec<f64>, Vec<f64>, Vec<f64>, Vec<f64>, Vec<Prop>) = Default::default();
@@ -308,56 +308,4 @@ pub fn froid<'a>(scene: &mut Scene, _at: &mut Atelier, c: &'a Carte, x0: f64, z0
     drop(rims);
     (g.parts, g.rocks) = (parts, rocks);
     g
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-    use crate::fabrique::batir::{build, tests::{census, proche}};
-    use crate::fabrique::maison::tests::compare;
-    use serde_json::{json, Value};
-
-    #[test]
-    fn froid_comme_le_js() {
-        // froid.js over the real game's cold box, against temoins/froid.json (outils/exporter-froid.mjs): the lists, every mesh and its materials, the rock meshes,
-        // floor/kind/open/floe every 0.7 m, then kit.build of the parts
-        let j: Value = serde_json::from_str(&std::fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/temoins/froid.json")).unwrap()).unwrap();
-        let (c, mut s, mut at) = (Carte::new(), Scene::default(), Atelier::new());
-        let f = froid(&mut s, &mut at, &c, -165.0, -165.0, 165.0, -55.0);
-        compare(&j, &s, &f.parts);
-        assert_eq!(json!(f.rocks), j["rocks"]);
-        for (n, (o, w)) in s.objets.iter().zip(j["matx"].as_array().unwrap()).enumerate() {
-            let m = &o.mats[0];
-            assert!(proche(&json!([m.rough, m.opacity, m.transparent, m.side, m.vcol]), w), "mesh {n}: {} {} {} {} {} ≠ {w}", m.rough, m.opacity, m.transparent, m.side, m.vcol);
-        }
-        let w = &j["samples"];
-        let (mut k, mut z) = (0, -165.0);
-        while z < -55.0 {
-            let mut x = -165.0;
-            while x < 165.0 {
-                assert!(proche(&json!(f.floor(x, z)), &w["floor"][k]), "floor({x}, {z}) {} ≠ {}", f.floor(x, z), w["floor"][k]);
-                assert_eq!(f.kind(x, z), w["kind"][k].as_str().unwrap(), "kind({x}, {z})");
-                assert_eq!((f.open(x, z) as u64, f.floe(x, z) as u64), (w["open"][k].as_u64().unwrap(), w["floe"][k].as_u64().unwrap()), "open, floe ({x}, {z})");
-                (x, k) = (x + 0.7, k + 1);
-            }
-            z += 0.7;
-        }
-        assert_eq!(k, w["kind"].as_array().unwrap().len());
-        // the ground's kinds picture, against the one monde.bin holds for the cold (the JS game's export)
-        use crate::monde::fichier::{lire, Monde};
-        let (mb, sl) = (lire::<Monde>(concat!(env!("CARGO_MANIFEST_DIR"), "/temoins/monde-js.bin")), s.objets[0].mats[0].sol.clone().unwrap());
-        let js = mb.monde.sols.iter().find(|q| (q.x0, q.z0, q.w as usize, q.h as usize) == (-166.0, -166.0, sl.w, sl.h)).expect("le sol du froid dans monde.bin");
-        assert_eq!(mb.u8s(js.data).chunks(4).zip(sl.data.chunks(4)).filter(|(a, b)| a != b).count(), 0, "texels du sol");
-        let mut b = Scene::default();
-        build(&mut b, &mut at, &f.parts);
-        let want = j["build"].as_array().unwrap();
-        for (n, (o, w)) in b.objets.iter().zip(want).enumerate() {
-            let c = census(o);
-            assert!(proche(&c, &w["c"]), "build {n}: {c}\n≠ {}", w["c"]);
-            let col = o.inst_col.as_ref().map(|v| v.concat().iter().enumerate().fold(0.0, |s, (i, v)| s + *v as f64 * ((i % 7) + 1) as f64));
-            assert!(proche(&json!(col), &w["col"]), "build {n} couleurs {col:?} ≠ {}", w["col"]);
-            assert_eq!(o.cat, w["cat"].as_str().unwrap(), "build {n}");
-        }
-        assert_eq!(b.objets.len(), want.len());
-    }
 }

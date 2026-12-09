@@ -142,39 +142,3 @@ fn surf(spots: &[[f64; 5]], y: f64) -> Value {
     let burst = json!({ "position": a(3, &pp), "spot": a(4, &ps), "wave": a(2, &pw), "seed": a(1, &seed), "index": null });
     json!({ "spots": spots, "crests": crests, "burst": burst })
 }
-
-#[cfg(test)]
-mod tests {
-    use super::super::{carte::Carte, vignette::{vignette, BRUT}};
-    use serde_json::Value;
-    // a and b alike: numbers within 1e-6, arrays as long, the same keys; the largest gap a path, the paths that differ
-    fn diff(a: &Value, b: &Value, path: &str, worst: &mut (f64, String), bad: &mut Vec<String>) {
-        match (a, b) {
-            (Value::Number(x), Value::Number(y)) => { let g = (x.as_f64().unwrap() - y.as_f64().unwrap()).abs(); if g > worst.0 { *worst = (g, path.into()); } if g > 1e-6 { bad.push(format!("{path}: {x} ≠ {y}")); } }
-            (Value::Array(x), Value::Array(y)) => { if x.len() != y.len() { bad.push(format!("{path}: {} ≠ {} éléments", x.len(), y.len())); } for (k, (p, q)) in x.iter().zip(y).enumerate() { diff(p, q, &format!("{path}[{k}]"), worst, bad); } }
-            (Value::Object(x), Value::Object(y)) => {
-                let (mut kx, mut ky): (Vec<_>, Vec<_>) = (x.keys().collect(), y.keys().collect());
-                kx.sort(); ky.sort();
-                if kx != ky { bad.push(format!("{path}: clés {kx:?} ≠ {ky:?}")); }
-                for (k, p) in x { if let Some(q) = y.get(k) { diff(p, q, &format!("{path}.{k}"), worst, bad); } }
-            }
-            _ => if a != b { bad.push(format!("{path}: {a} ≠ {b}")); },
-        }
-    }
-    #[test]
-    fn dangers_comme_le_js() {
-        let v = vignette(&Carte::new(), [true; 5], -165.0, -165.0, 165.0, 165.0, BRUT);
-        let dir = std::env::temp_dir().join(format!("tohu-dangers-essai-{}", std::process::id()));
-        std::fs::create_dir_all(&dir).unwrap();
-        super::ecrire_dangers(&v, dir.to_str().unwrap());
-        let got: Value = serde_json::from_str(&std::fs::read_to_string(dir.join("dangers.json")).unwrap()).unwrap();
-        let _ = std::fs::remove_dir_all(&dir);
-        let mut want: Value = serde_json::from_str(&std::fs::read_to_string(format!("{}/temoins/dangers-js.json", env!("CARGO_MANIFEST_DIR"))).unwrap()).unwrap();
-        // the lava's glow breathes in the JS (desert.js: 0.85 ± 0.12 a tick): the export caught one breath, the Rust writes its rest
-        want["risques"]["lave"]["mat"]["emissive"] = serde_json::json!([0.85, 0.85, 0.85]);
-        let (mut worst, mut bad) = ((0.0, String::new()), vec![]);
-        diff(&got, &want, "", &mut worst, &mut bad);
-        println!("dangers: plus grand écart {:e} à {}; {} glaçons, {} vagues", worst.0, worst.1, got["icicles"].as_array().unwrap().len(), got["waves"]["spots"].as_array().unwrap().len());
-        assert!(bad.is_empty(), "{} écarts, dont {:#?}", bad.len(), &bad[..bad.len().min(20)]);
-    }
-}

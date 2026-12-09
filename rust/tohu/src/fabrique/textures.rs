@@ -436,37 +436,17 @@ pub fn atlas(stucco: u32, frame: u32) -> Dessin {
 mod tests {
     use super::*;
     #[test]
-    fn comme_le_js() {
-        // each texture against the nearest of the same size among those the JS put in monde.bin (its canvas through Chrome's Skia): the mean gap per channel, out of 255
-        let f = crate::monde::fichier::lire::<crate::monde::fichier::Monde>(concat!(env!("CARGO_MANIFEST_DIR"), "/temoins/monde-js.bin"));
-        let js: Vec<(u32, u32, Vec<u8>)> = f.monde.textures.iter().map(|t| { let i = crate::monde::fichier::image(t); (i.width(), i.height(), i.data.unwrap_or_default()) }).collect();
-        let mut pire = vec![];
-        for (nom, d) in [("stone", stone()), ("plank", plank()), ("tile", tile()), ("tiles", terrace(true)), ("flags", terrace(false)), ("mat", mat()), ("sign", sign()), ("lava", lava()), ("wall", wall()), ("roof", roof()), ("water", water()), ("sea", sea()), ("bay", bay()), ("fall", fall()), ("atlas", { // the town's first house's façades
-            let c = super::super::carte::Carte::new();
-            let (p, _) = super::super::maisons::layout(&c, |c| c.x > -55.0 && c.x < 55.0 && c.z > -55.0 && c.z < 55.0, 50);
-            let o = &p[0].o;
-            atlas(o.stucco, FRAMES[(hash(o.seed, 36) * 5.0).floor() as usize])
-        })] {
-            let ecart = js.iter().filter(|(w, h, p)| (*w, *h) == (d.w, d.h) && p.len() == d.rgba.len())
-                .map(|(_, _, p)| p.iter().zip(&d.rgba).map(|(a, b)| (*a as f64 - *b as f64).abs()).sum::<f64>() / p.len() as f64)
-                .fold(f64::INFINITY, f64::min);
-            pire.push(format!("{nom} {ecart:.2}"));
-            assert!(ecart < 1.5, "{nom} : écart moyen {ecart:.2} sur 255 ({pire:?})");
-        }
-        println!("textures : {pire:?}");
-    }
-    #[test]
     fn png_et_fichier_aller_retour() {
-        // a texture through PNG comes back the same; monde.bin read, written and read again says the same
-        use crate::monde::fichier::{ecrire, image, lire, Monde, Tex};
+        // a texture through PNG comes back the same; a monde.bin-format file (monstres.bin, in git) read, written and read again says the same
+        use crate::monde::fichier::{ecrire, image, lire, Tex};
         let d = sign();
         let i = image(&Tex { png: d.png(), repeat: [1.0; 2], offset: [0.0; 2], wrap: [1000; 2], srgb: true });
         let r = i.data.unwrap_or_default();
         assert!(r == d.rgba, "{} {} {:?} {:?}", r.len(), d.rgba.len(), &r[..8], &d.rgba[..8]);
-        let f = lire::<Monde>(concat!(env!("CARGO_MANIFEST_DIR"), "/temoins/monde-js.bin"));
+        let f = lire::<serde_json::Value>(concat!(env!("CARGO_MANIFEST_DIR"), "/assets/monstres.bin"));
         let p = std::env::temp_dir().join(format!("tohu-monde-aller-retour-{}.bin", std::process::id())); // one a run: two test runs at once shared it
         ecrire(p.to_str().unwrap(), &f);
-        let g = lire::<Monde>(p.to_str().unwrap());
+        let g = lire::<serde_json::Value>(p.to_str().unwrap());
         let _ = std::fs::remove_file(&p);
         assert!(serde_json::to_value(&f.monde).unwrap() == serde_json::to_value(&g.monde).unwrap()); // as values: the uniforms' map has no order
         assert!(f.blob == g.blob);

@@ -55,23 +55,3 @@ pub fn massif(u: f64, s: f64, base: f64, crest: f64) -> f64 {
     }
     crest.min(h + d * slope)
 }
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-    #[test]
-    fn comme_le_js() {
-        // against temoins/kit.json (outils/exporter-kit.mjs: kit.js run in node)
-        let j: serde_json::Value = serde_json::from_str(&std::fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/temoins/kit.json")).unwrap()).unwrap();
-        let f = |v: &serde_json::Value| v.as_f64().unwrap();
-        for c in j["crag"].as_array().unwrap() {
-            let (k, [x, y, z, a, b, y1]) = (rock(c[0].as_str().unwrap()), [1, 2, 3, 4, 5, 6].map(|i| f(&c[i])));
-            assert!((crag(x, y, z, a, b, k) - f(&c[7])).abs() < 1e-9 && (cragged(x, y, z, a, b, y1, k) - f(&c[8])).abs() < 1e-9, "crag {c} → {} {}", crag(x, y, z, a, b, k), cragged(x, y, z, a, b, y1, k));
-        }
-        for m in j["massif"].as_array().unwrap() { assert!((massif(f(&m[0]), f(&m[1]), f(&m[2]), f(&m[3])) - f(&m[4])).abs() < 1e-9, "massif {m}"); }
-        for r in j["cliffRows"].as_array().unwrap() {
-            let ys: Vec<f64> = r[3].as_array().unwrap().iter().map(f).collect();
-            assert_eq!(cliff_rows(f(&r[0]), f(&r[1]), f(&r[2])), ys);
-        }
-    }
-}

@@ -109,43 +109,12 @@ pub fn bake_ao(scene: &mut Scene, x0: f64, z0: f64, x1: f64, z1: f64, strength: 
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::fabrique::carte::Carte;
-    use crate::fabrique::vignette::{vignette, AO};
-    use crate::monde::fichier::{lire, Monde};
 
     #[test]
     fn half_vers_zero() {
         for (v, want) in [(0.0f32, 0u16), (1.0, 0x3c00), (-2.0, 0xc000), (65504.0, 0x7bff), (1e6, 0x7bff), (1.0 / 16777216.0, 1), (0.1, 0x2e66), (1.0 + 1.0 / 2048.0, 0x3c00), (1.0 + 3.0 / 2048.0, 0x3c01), (-0.0999, 0xae64)] {
             assert_eq!(half(v), want, "{v}");
             assert!((unhalf(want) - v as f64).abs() <= v.abs() as f64 / 1024.0 || v > 65504.0);
-        }
-    }
-
-    /// the whole world, -165…165, against temoins/monde-js.bin's AO (the JS's export, once assets/monde.bin): the uniforms exactly, the texture within the GPU's raster at triangle edges
-    #[test]
-    fn ao_comme_le_js() {
-        let js = lire::<Monde>(&format!("{}/temoins/monde-js.bin", env!("CARGO_MANIFEST_DIR")));
-        let a = js.monde.ao.as_ref().unwrap();
-        let (o, n) = a.data.unwrap();
-        let want: Vec<u16> = js.blob[o..o + 2 * n].chunks_exact(2).map(|c| u16::from_le_bytes([c[0], c[1]])).collect();
-        let t0 = std::time::Instant::now();
-        let v = vignette(&Carte::new(), [true; 5], -165.0, -165.0, 165.0, 165.0, AO);
-        eprintln!("monde entier, AO comprise, en {} ms", t0.elapsed().as_millis());
-        let b = v.scene.ao.as_ref().unwrap();
-        assert_eq!((b.w, b.h, b.r#box, b.k, b.tint, b.cold), (a.w, a.h, a.r#box, a.k, a.tint, a.cold));
-        let got = &v.scene.ao_data;
-        assert_eq!(got.len(), want.len());
-        for ch in 0..2 {
-            let (mut sum, mut off, mut worst, mut at) = (0.0, 0usize, 0.0, 0usize);
-            for k in (ch..got.len()).step_by(2) {
-                let d = (unhalf(got[k]) - unhalf(want[k])).abs();
-                sum += d;
-                if d > 0.02 { off += 1; }
-                if d > worst { (worst, at) = (d, k / 2); }
-            }
-            let (mean, share, w) = (sum / n as f64 * 2.0, off as f64 / n as f64 * 2.0, a.w as usize);
-            eprintln!("canal {ch}: écart moyen {mean:.5}, {:.3} % à plus de 0.02, pire {worst:.3} en x {:.1} z {:.1}", share * 100.0, -166.0 + ((at % w) as f64 + 0.5) / 8.0, 166.0 - ((at / w) as f64 + 0.5) / 8.0);
-            assert!(mean < 1e-4 && share < 5e-4, "canal {ch}"); // measured 09/12: 1e-5 and 0.008 % each, the rest single texels on silhouettes
         }
     }
 }

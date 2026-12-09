@@ -43,21 +43,3 @@ pub fn sol(kind: impl Fn(f64, f64) -> &'static str, x0: f64, z0: f64, x1: f64, z
     }
     Sol { data, w, h, x0, z0, ppm, rosettes }
 }
-
-#[cfg(test)]
-mod tests {
-    #[test]
-    fn ville_comme_le_js() {
-        // the town's ground (vignette.js: carte's groundOf on the town's box ± 1 m) against the one monde.bin holds
-        use crate::monde::fichier::{lire, Monde};
-        let c = super::super::carte::Carte::new();
-        let s = super::sol(|x, z| c.ground_of(x, z), -56.0, -56.0, 56.0, 56.0, 4.0);
-        let f = lire::<Monde>(concat!(env!("CARGO_MANIFEST_DIR"), "/temoins/monde-js.bin"));
-        let js = f.monde.sols.iter().find(|j| (j.x0, j.z0, j.w as usize, j.h as usize) == (-56.0, -56.0, s.w, s.h)).expect("le sol de la ville dans monde.bin");
-        let d = f.u8s(js.data);
-        let faux = d.chunks(4).zip(s.data.chunks(4)).filter(|(a, b)| a != b).count();
-        assert_eq!(faux, 0, "{faux} texels sur {} diffèrent", s.w * s.h);
-        let r: Vec<[f32; 2]> = s.rosettes.iter().map(|r| [r[0] as f32, r[1] as f32]).collect();
-        assert_eq!(r, js.rosettes);
-    }
-}

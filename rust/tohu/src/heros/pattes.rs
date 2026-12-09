@@ -12,7 +12,15 @@ use bevy::{
 };
 use serde::Deserialize;
 use std::sync::{atomic::{AtomicBool, Ordering}, Arc};
-use super::{pose::{rows, Espece}, rejeu::Mannequin};
+use super::pose::{rows, Espece};
+
+// the embodied hero the paws are cut from (jeu.json's "pattes".corps): its walk phase and its place in the world
+#[derive(Deserialize, Clone)]
+pub struct Mannequin { pub u: f32, pub pos: [f32; 3], pub rot: [f32; 3], pub scale: [f32; 3] }
+impl Mannequin {
+    // its place in the world (three's b.g: Euler XYZ)
+    pub fn g(&self) -> Mat4 { Mat4::from_scale_rotation_translation(Vec3::from(self.scale), Quat::from_rotation_x(self.rot[0]) * Quat::from_rotation_y(self.rot[1]) * Quat::from_rotation_z(self.rot[2]), Vec3::from(self.pos)) }
+}
 
 // how vignette.js fitted the walker's paws (embody) and its body; the slots and paws as the JS posed them, for the test
 #[derive(Deserialize, Clone)]

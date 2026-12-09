@@ -49,7 +49,7 @@ pub struct Fog { pub color: [f32; 3], pub near: f32, pub far: f32 }
 pub struct Fichier<T = Monde> { pub monde: T, pub blob: Vec<u8> } // T: the head (monde.bin's, or monstres.bin's: monstres/)
 
 pub fn lire<T: serde::de::DeserializeOwned>(path: &str) -> Fichier<T> {
-    let b = std::fs::read(path).unwrap_or_else(|e| panic!("{path} : {e} (le créer : node rust/tohu/outils/exporter-monde.mjs)"));
+    let b = std::fs::read(path).unwrap_or_else(|e| panic!("{path} : {e} (le créer : TOHU_FABRIQUE=1 cargo run --release -p tohu)"));
     let word = |i: usize| u32::from_le_bytes(b[i..i + 4].try_into().unwrap()) as usize;
     assert_eq!(word(0), 0x55484f54, "pas un monde Tohu-Bohu");
     assert_eq!(word(4), 1, "version du monde inconnue");

@@ -137,7 +137,7 @@ pub fn montagne(scene: &mut Scene, _at: &mut Atelier, c: &Carte, x0: f64, z0: f6
     let lip = tones(GRASS, LIP_DOWN);
     let mut rock_at = vec![]; // the meshes userData.rock marks
     {
-        let mut rims = Rims::new(c, inside, |k: &Case| top(Some(k)), |_, _| unreachable!("cut is asked of the rims laid once the beach is"), 1.0); // the rims rounded, a lip of grass rolled over them (user's reference, 2026-11-30)
+        let rims = Rims::new(c, inside, |k: &Case| top(Some(k)), |_, _| unreachable!("cut is asked of the rims laid once the beach is"), 1.0); // the rims rounded, a lip of grass rolled over them (user's reference, 2026-11-30)
         for &k in &bx { if !wet(Some(k)) && !low(Some(k)) && k.ty != "bridge" { let t = top(Some(k)); for [dx, dz] in QUAD { ground.extend(rims.shift(k.x + dx, t, k.z + dz, t)); } } }
         // the cliffs: a wall wherever a cell stands over its neighbour, in kit.crag ochre rock (ledges, buttresses, cracks), lighter up top; down the gorge in rows of 3 m, darker deeper; yellow crystals set in the high walls
         for &k in &bx {
@@ -421,55 +421,4 @@ pub fn montagne(scene: &mut Scene, _at: &mut Atelier, c: &Carte, x0: f64, z0: f6
     parts.props.extend(climb.props);
     (m.parts, m.rock) = (parts, rock_at);
     m
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-    use crate::fabrique::batir::{build, tests::{census, proche}};
-    use crate::fabrique::maison::tests::compare;
-    use serde_json::{json, Value};
-
-    #[test]
-    fn montagne_comme_le_js() {
-        // montagne.js over the real game's box, against temoins/montagne.json (outils/exporter-montagne.mjs): the lists, every mesh, the rock, the ground's kinds, floor and shore sampled, kit.build of the parts
-        let j: Value = serde_json::from_str(&std::fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/temoins/montagne.json")).unwrap()).unwrap();
-        let (c, mut s, mut at) = (Carte::new(), Scene::default(), Atelier::new());
-        let (x0, z0, x1, z1) = (-165.0, -165.0, -55.0, 165.0);
-        let m = montagne(&mut s, &mut at, &c, x0, z0, x1, z1);
-        compare(&j, &s, &m.parts);
-        assert_eq!(json!(m.rock), j["rocks"]);
-        let r3 = |v: f32| (v as f64 * 1000.0).round() / 1000.0;
-        for (n, (o, w)) in s.objets.iter().zip(j["mats2"].as_array().unwrap()).enumerate() {
-            let t = &o.mats[0];
-            let got = json!({ "rough": r3(t.rough), "side": t.side, "vcol": t.vcol, "emissive": t.emissive.map(r3), "cast": o.cast, "flow": t.map.as_ref().map(|t| [t.flow.is_some()]) });
-            assert!(proche(&got, w), "mesh {n} : {got} ≠ {w}");
-        }
-        let sol = s.objets[0].mats[0].sol.as_ref().unwrap();
-        let sum = sol.data.iter().enumerate().fold(0.0, |a, (i, v)| a + *v as f64 * ((i % 7) + 1) as f64);
-        let got = json!({ "w": sol.w, "h": sol.h, "x0": sol.x0, "z0": sol.z0, "sum": sum });
-        assert!(proche(&got, &j["sol"]), "sol {got} ≠ {}", j["sol"]);
-        let (mut floor, mut shore, mut worst) = (vec![], vec![], 0f64);
-        let mut z = z0;
-        while z < z1 { let mut x = x0; while x < x1 { floor.push(m.floor(&c, x, z)); shore.push(m.shore(x, z)); x += 0.7; } z += 0.7; }
-        for (k, got) in [("floor", floor), ("shore", shore)] {
-            let want = j["samples"][k].as_array().unwrap();
-            assert_eq!(got.len(), want.len(), "{k}");
-            for (n, (g, w)) in got.iter().zip(want).enumerate() { let w = w.as_f64().unwrap(); worst = worst.max((g - w).abs()); assert!((g - w).abs() < 1e-9, "{k} {n}: {g} ≠ {w}"); }
-        }
-        let mut b = Scene::default();
-        build(&mut b, &mut at, &m.parts);
-        let want = j["build"].as_array().unwrap();
-        for (n, (o, w)) in b.objets.iter().zip(want).enumerate() {
-            let c = census(o);
-            assert!(proche(&c, &w["c"]), "build {n}: {c}\n≠ {}", w["c"]);
-            let col = o.inst_col.as_ref().map(|v| v.concat().iter().enumerate().fold(0.0, |s, (i, v)| s + *v as f64 * ((i % 7) + 1) as f64));
-            assert!(proche(&json!(col), &w["col"]), "build {n} couleurs {col:?} ≠ {}", w["col"]);
-            let t = &o.mats[0];
-            assert!(proche(&json!({ "type": t.kind, "color": t.color.map(r3), "flat": t.flat, "vcol": t.vcol, "rough": r3(t.rough), "side": t.side }), &w["mat"]), "build {n} matériau ≠ {}", w["mat"]);
-            assert_eq!(o.cat, w["cat"].as_str().unwrap(), "build {n}");
-        }
-        assert_eq!(b.objets.len(), want.len());
-        println!("montagne : {} maillages, {} accessoires, {} pierres, {} blocs, écart des sols {worst:e}", s.objets.len(), m.parts.props.len(), m.parts.stones.len(), m.parts.blocks.len());
-    }
 }

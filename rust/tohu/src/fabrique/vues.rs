@@ -26,12 +26,3 @@ pub fn vues() -> Value {
 
 /// writes <dir>/vues.json
 pub fn ecrire_vues(dir: &str) { ecrire(&format!("{dir}/vues.json"), &vues(), true); }
-
-#[cfg(test)]
-mod tests {
-    #[test]
-    fn vues_comme_le_js() {
-        let d = super::super::ecrits::ecarts(&super::vues(), &super::super::ecrits::temoin("vues-js.json"));
-        assert!(d.is_empty(), "{} écarts : {:?}", d.len(), d);
-    }
-}

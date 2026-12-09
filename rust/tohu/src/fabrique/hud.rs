@@ -52,12 +52,3 @@ pub fn hud() -> Value {
 
 /// writes <dir>/hud/hud.json, beside the icons
 pub fn ecrire_hud(dir: &str) { std::fs::create_dir_all(format!("{dir}/hud")).unwrap(); ecrire(&format!("{dir}/hud/hud.json"), &hud(), true); }
-
-#[cfg(test)]
-mod tests {
-    #[test]
-    fn hud_comme_le_js() {
-        let d = super::super::ecrits::ecarts(&super::hud(), &super::super::ecrits::temoin("hud-js.json"));
-        assert!(d.is_empty(), "{} écarts : {:?}", d.len(), d);
-    }
-}

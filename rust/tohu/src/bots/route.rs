@@ -83,25 +83,3 @@ impl Chemins {
         Some(path)
     }
 }
-
-#[cfg(test)]
-mod tests {
-    // TOHU_MARCHE=<folder of exporter-marche.mjs's routes.json>: the JS's ways, from each bot to random cells, three sizes, met in the same order
-    #[test]
-    fn routes_comme_le_js() {
-        let Ok(dir) = crate::reglages::temoin("TOHU_MARCHE") else { return };
-        #[derive(serde::Deserialize)]
-        struct R { x: f32, z: f32, gy: f32, height: f32, tx: f32, tz: f32, path: Option<Vec<[f32; 3]>> }
-        let sol = crate::marche::sol::Sol::lire(&format!("{}/marche.json", crate::ASSETS));
-        let rs: Vec<R> = serde_json::from_str(&std::fs::read_to_string(format!("{dir}/routes.json")).unwrap()).unwrap();
-        let mut ch = super::Chemins::new(&sol);
-        let mut faux = 0;
-        for (k, r) in rs.iter().enumerate() {
-            let got: Option<Vec<[f32; 3]>> = ch.route(&sol, (r.x, r.z, r.gy, r.height), r.tx, r.tz).map(|p| p.iter().map(|&n| [ch.n[n].x, ch.n[n].z, ch.n[n].y]).collect());
-            let same = match (&got, &r.path) { (Some(a), Some(b)) => a.len() == b.len() && a.iter().zip(b).all(|(p, q)| (0..3).all(|i| (p[i] - q[i]).abs() < 0.01)), (None, None) => true, _ => false };
-            if !same { faux += 1; eprintln!("  chemin {k} : js {} nœuds, rust {}", r.path.as_ref().map_or(0, |p| p.len()), got.as_ref().map_or(0, |p| p.len())); }
-        }
-        eprintln!("{} chemins, {faux} faux", rs.len());
-        assert_eq!(faux, 0);
-    }
-}

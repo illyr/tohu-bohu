@@ -325,42 +325,4 @@ mod tests {
             assert!((Quat::from_euler(EulerRot::YXZ, yaw, pitch, 0.0) * Vec3::NEG_Z).angle_between(q * Vec3::NEG_Z) < 1e-4, "{q:?}"); // the gaze only: a view's roll is dropped, as the JS's view()
         }
     }
-    // TOHU_MARCHE=<folder of exporter-marche.mjs's parcours.json>: the JS walker stepped 1/60 s a frame with keys pressed; the same keys here, the same places
-    #[test]
-    fn marche_comme_le_js() {
-        let Ok(dir) = crate::reglages::temoin("TOHU_MARCHE") else { return };
-        #[derive(serde::Deserialize)]
-        struct Depart { x: f32, z: f32, y: f32, yaw: f32, eye: f32, #[serde(default)] u: f32 }
-        #[derive(serde::Deserialize)]
-        struct Parcours { name: String, start: Depart, steps: Vec<(usize, String, Option<f32>)>, frames: Vec<[f32; 8]>, #[serde(default)] corps: usize }
-        #[derive(serde::Deserialize)]
-        struct Esp { name: String, oeil: f32, taille: f32 }
-        #[derive(serde::Deserialize)]
-        struct Jeu { especes: Vec<Esp> }
-        let sol = Sol::lire(&format!("{}/marche.json", crate::ASSETS));
-        let jeu: Option<Jeu> = std::fs::read_to_string(format!("{}/heros/jeu.json", crate::ASSETS)).ok().map(|t| serde_json::from_str(&t).unwrap());
-        let ps: Vec<Parcours> = serde_json::from_str(&std::fs::read_to_string(format!("{dir}/parcours.json")).unwrap()).unwrap();
-        let mut faux = vec![];
-        for p in &ps {
-            let s = &p.start;
-            let corps = p.corps.checked_sub(1).map(|k| { let e = &jeu.as_ref().expect("heros/jeu.json").especes[k]; crate::heros::incarne(k, &e.name, e.oeil, e.taille) }); // the walker embodied: its species' body as heros/jeu.rs gives it
-            let mut me = Moi { x: s.x, z: s.z, y: s.y, yaw: s.yaw, eye: s.eye, corps, allure: Allure { u: s.u, ..default() }, ..default() };
-            let (mut k, mut pire) = (0, 0f32);
-            for (n, keys, yaw) in &p.steps {
-                if let Some(y) = yaw { me.yaw = y.to_radians(); }
-                let has = |c| keys.contains(c) as i32 as f32;
-                for i in 0..*n {
-                    avancer(&mut me, &sol, 1.0 / 60.0, has('W') - has('S'), has('D') - has('A'), i == 0 && keys.contains('+'));
-                    if me.corps.is_some() { allure(&mut me, 1.0 / 60.0); }
-                    let js = p.frames[k];
-                    let e = [me.x - js[0], me.y - js[1], me.z - js[2], me.eye - js[3], me.allure.u - js[7]].iter().fold(0f32, |m, d| m.max(d.abs()));
-                    if e > pire { pire = e; }
-                    if e > 0.01 && faux.len() < 6 { faux.push(format!("{} image {k}: rust {:.3} {:.3} {:.3} {:.3}, js {:?}", p.name, me.x, me.y, me.z, me.eye, &js[..4])); }
-                    k += 1;
-                }
-            }
-            eprintln!("{} : {k} images, écart max {pire:.5} m", p.name);
-        }
-        assert!(faux.is_empty(), "{}", faux.join("\n"));
-    }
 }

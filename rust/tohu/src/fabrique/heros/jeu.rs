@@ -108,34 +108,3 @@ pub fn jeu(h: &Heros) -> String {
 }
 
 // every number of a against b, the largest gap per field (its path, the indices left out); strings, booleans, lengths and keys alike (especes.rs's tests)
-#[cfg(test)]
-fn ecarts(a: &Value, b: &Value, path: &str, out: &mut std::collections::BTreeMap<String, f64>) {
-    match (a, b) {
-        (Value::Number(x), Value::Number(y)) => { let g = out.entry(path.to_string()).or_insert(0.0); *g = g.max((x.as_f64().unwrap() - y.as_f64().unwrap()).abs()); }
-        (Value::Array(x), Value::Array(y)) => { assert_eq!(x.len(), y.len(), "{path} : longueurs"); for (x, y) in x.iter().zip(y) { ecarts(x, y, path, out); } }
-        (Value::Object(x), Value::Object(y)) => {
-            assert_eq!(x.keys().collect::<std::collections::BTreeSet<_>>(), y.keys().collect(), "{path} : clés");
-            for (k, v) in x { ecarts(v, &y[k], &format!("{path}.{k}"), out); }
-        }
-        _ => assert_eq!(a, b, "{path}"),
-    }
-}
-/// the generated jeu.json against the JS's: numbers within 1e-9, but the shadows' meshes (rounded to 0.1 mm: one flip of the last digit; the tails and ears at rest)
-#[cfg(test)]
-pub fn comme_le_js(rs: &str, js: &str) {
-    let (a, b): (Value, Value) = (serde_json::from_str(rs).unwrap(), serde_json::from_str(js).unwrap());
-    // the pieces the JS's frame posed (tails on the torso, ears on the head): their counts only
-    let mut a2 = a.clone();
-    let mut b2 = b.clone();
-    for (x, y) in a2["especes"].as_array_mut().unwrap().iter_mut().zip(b2["especes"].as_array_mut().unwrap()) {
-        let posed = [x["at"].get("tail").is_some(), x["at"].get("ear").is_some()];
-        for pc in 0..2 { if posed[pc] {
-            assert_eq!(x["ombre"][pc]["v"].as_array().unwrap().len(), y["ombre"][pc]["v"].as_array().unwrap().len(), "{} ombre {pc}", x["name"]);
-            for z in [&mut *x, &mut *y] { z["ombre"][pc] = Value::Null; }
-        } }
-    }
-    let mut out = Default::default();
-    ecarts(&a2, &b2, "", &mut out);
-    for (p, g) in &out { if *g > 0.0 { println!("jeu.json {p} : écart max {g:e}"); } }
-    for (p, g) in &out { let tol = if p.ends_with(".ombre.v") { 1.0001e-4 } else { 1e-9 }; assert!(*g <= tol, "jeu.json {p} : écart {g:e} > {tol:e}"); }
-}

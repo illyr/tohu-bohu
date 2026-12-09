@@ -328,7 +328,7 @@ mod tests {
         assert!(mo.fureur.is_none());
         regles.anneaux[froid].owner = Some(1);
         let d = at(desert, &regles);
-        let mut corps = |mo: &mut Monstres, dt: f32, morse: &mut Vie, manchot: &mut Vie, fennec: &mut Vie, varan: &mut Vie, regles: &Regles| mo.tick(dt, &mut [
+        let corps = |mo: &mut Monstres, dt: f32, morse: &mut Vie, manchot: &mut Vie, fennec: &mut Vie, varan: &mut Vie, regles: &Regles| mo.tick(dt, &mut [
             Corps { sp: 0, p: at(froid, regles), height: 1.5, v: morse }, Corps { sp: 1, p: d, height: 1.0, v: manchot },
             Corps { sp: 2, p: d + Vec3::X, height: 1.0, v: fennec }, Corps { sp: 3, p: d - Vec3::X, height: 1.0, v: varan }], regles, &sol, &armes);
         corps(&mut mo, 0.1, &mut morse, &mut manchot, &mut fennec, &mut varan, &regles);

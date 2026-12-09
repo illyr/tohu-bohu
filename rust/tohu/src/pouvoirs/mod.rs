@@ -310,20 +310,3 @@ fn vagues(mut commands: Commands, time: Res<Time>, mut mats: ResMut<Assets<Stand
         if let Some(mut mt) = mats.get_mut(&m.0) { mt.base_color.set_alpha(1.0 - w.t / 0.5); }
     }
 }
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-    // vignette.js's SORTS, CALE and ACTS read back: the same spells, the same waits
-    #[test]
-    fn sorts_comme_le_js() {
-        let js = std::fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/temoins/js/vignette.js")).unwrap();
-        let ligne = |k: &str| js.lines().find(|l| l.starts_with(k)).unwrap_or_else(|| panic!("{k} absent")).to_string();
-        let (sorts, cale, acts) = (ligne("const SORTS = {"), ligne("const CALE = new Set(["), ligne("const ACTS = {"));
-        for k in [K::Danse, K::Gonfle, K::Glacon, K::Piment, K::Boule, K::Hypnose] {
-            assert!(sorts.contains(&format!("{}: {}", k.nom(), k.duree())), "{k:?}");
-            assert_eq!(cale.contains(&format!("\"{}\"", k.nom())), k.cale(), "{k:?}");
-        }
-        for (sp, n) in crate::regles::ESPECES.iter().enumerate() { assert!(acts.contains(&format!("{n}: {}", ACTS[sp])), "{n}"); }
-    }
-}

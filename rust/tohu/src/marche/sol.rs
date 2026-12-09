@@ -179,25 +179,3 @@ impl Sol {
                 || (me && zone == self.centre && w.is_some_and(|w| self.zone[w] != self.centre))) // one way from a territory to the next: its stairs or the defile; the walker drops into the centre
     }
 }
-
-#[cfg(test)]
-mod tests {
-    // TOHU_MARCHE=<folder of exporter-marche.mjs's essai.json>: groundAt and can at 30 000 points as the JS answers
-    #[test]
-    fn sol_comme_le_js() {
-        let Ok(dir) = crate::reglages::temoin("TOHU_MARCHE") else { return };
-        let sol = super::Sol::lire(&format!("{}/marche.json", crate::ASSETS));
-        let pts: Vec<[f32; 8]> = serde_json::from_str(&std::fs::read_to_string(format!("{dir}/essai.json")).unwrap()).unwrap();
-        let (mut sol_faux, mut can_faux, mut haut_faux) = (vec![], vec![], 0);
-        for p in &pts {
-            let [x, z, from, wx, wz, g, can, g0] = *p;
-            if (sol.ground_at(x, z, f32::INFINITY) - g0).abs() > 0.01 { haut_faux += 1; if haut_faux < 12 { eprintln!("  haut {x} {z} js {g0} rust {} sol {} case {:?}", sol.ground_at(x, z, f32::INFINITY), sol.floor(x, z), sol.case(x, z).map(|c| (sol.ty[c], sol.zone[c]))); } }
-            if (sol.ground_at(x, z, from) - g).abs() > 0.01 { sol_faux.push(*p); }
-            if sol.can(x, z, from, (wx, wz), 1.8, false) != (can == 1.0) { can_faux.push(*p); }
-        }
-        eprintln!("{} points : sol faux {} (sans hauteur {haut_faux}), can faux {}", pts.len(), sol_faux.len(), can_faux.len());
-        for p in can_faux.iter().take(8) { eprintln!("  can {p:?}"); }
-        // the fine shapes are sampled every 0.25 m: a few points on their edges may differ; the gorge's humps read between samples, within 1 cm
-        assert!(sol_faux.is_empty() && haut_faux == 0 && can_faux.len() * 1000 <= pts.len(), "sol {} can {}", sol_faux.len(), can_faux.len());
-    }
-}

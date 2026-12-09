@@ -302,7 +302,7 @@ mod tests {
         let mut b = Bonus::new(&[[0.0, 0.0, 0.0]], vec![(Vec3::new(5.0, 0.0, 0.0), Sorte::Crocs), (Vec3::new(10.0, 0.0, 0.0), Sorte::Greffe)]);
         let (mut morse, mut fennec) = (Vie::new(&gabs[0], full(0)), Vie::new(&gabs[2], full(2)));
         let (mut dm, mut df) = (Don::default(), Don::default());
-        let mut tick = |b: &mut Bonus, pm: Vec3, pf: Vec3, dt: f32, morse: &mut Vie, fennec: &mut Vie, dm: &mut Don, df: &mut Don| {
+        let tick = |b: &mut Bonus, pm: Vec3, pf: Vec3, dt: f32, morse: &mut Vie, fennec: &mut Vie, dm: &mut Don, df: &mut Don| {
             b.tick(dt, &mut [Corps { sp: 0, p: pm, v: morse, d: dm }, Corps { sp: 2, p: pf, v: fennec, d: df }], &armes, &gabs, |_, _| 0.0);
         };
         let loin = Vec3::new(50.0, 0.0, 50.0);

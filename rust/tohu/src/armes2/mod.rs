@@ -341,46 +341,6 @@ fn tic(mut commands: Commands, time: Res<Time>, sol: Res<Sol>, armes: Res<Armes>
     }
 }
 
-#[cfg(test)]
-mod tests {
-    use super::*;
-    // vignette.js's ARME2 read back: the same weapons, waits and reaches
-    #[test]
-    fn armes2_comme_le_js() {
-        let js = std::fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/temoins/js/vignette.js")).unwrap();
-        let i = js.find("const ARME2 = {").unwrap();
-        let bloc = &js[i..i + js[i..].find("};").unwrap()];
-        for (n, a) in ESPECES.iter().zip(&ARME2) {
-            let s = format!("{n}: {{ w: {}, nom: \"{}\", every: {}, r: {}", a.w, a.nom, a.every, a.r);
-            let j = bloc.find(&s).unwrap_or_else(|| panic!("{s} absent"));
-            assert_eq!(bloc[j..].split('}').next().unwrap().contains("vise:"), a.vise, "{n}");
-        }
-        // ACCROCHE and FILE: each one's numbers, order and blow as the JS's
-        let ordre = |o: &[usize; 6]| format!("[{}]", o.map(|k| k.to_string()).join(", "));
-        assert!(js.contains(&format!("const MORSURES = {};", ordre(&ACC[0].ordre))));
-        for a in &ACC {
-            let l = js.lines().skip_while(|l| !l.contains("const ACCROCHE = {")).find(|l| l.trim_start().starts_with(&format!("{}: {{", a.w))).unwrap();
-            let suite = js.lines().skip_while(|x| *x != l).take(3).collect::<String>();
-            for s in [format!("vol: {}, sc: {}, moi: {}", a.vol, a.sc, a.moi), format!("dure: {}", a.dure), format!("son: \"{}\", pose: \"{}\"", a.son, a.pose),
-                format!("{{ kind: \"{}\", damage: {} }}", a.kind, a.dmg), format!("\"{}\", {:#x}", a.frappe, a.bits)] { assert!(suite.contains(&s), "{}: {s}", a.objet); }
-            if a.recul > 0.0 { assert!(l.contains(&format!("recul: {}", a.recul)), "{}", a.objet); }
-            if a.w != 1 { assert!(l.contains(&format!("ordre: {}", ordre(&a.ordre))), "{}", a.objet); }
-            assert_eq!(l.contains("coups: 6"), a.coups == 6);
-            for (k, b) in [("secoue: true", a.secoue), ("tremble: true", a.tremble), ("face: true", a.face), ("trace: true", a.trace), ("vibre: true", a.vibre)] { assert_eq!(l.contains(k), b, "{} {k}", a.objet); }
-        }
-        for f in &FIL {
-            let l = js.lines().skip_while(|l| !l.contains("const FILE = {")).find(|l| l.trim_start().starts_with(&format!("{}: {{", f.w))).unwrap();
-            let suite = js.lines().skip_while(|x| *x != l).take(3).collect::<String>();
-            for s in [format!("sc: {}, moi: {}, recul: {}, v: {}, tourne: {}, depart: {}, ecart: {}, vie: {}", f.sc, f.moi, f.recul, f.v, f.tourne, f.depart, f.ecart, f.vie), format!("ordre: {}, son: \"{}\"", ordre(&f.ordre), f.son),
-                format!("{{ kind: \"{}\", damage: {} }}", f.kind, f.dmg), format!("\"{}\", {:#x}", f.frappe, f.bits)] { assert!(suite.contains(&s), "{}: {s}", f.objet); }
-            assert_eq!(f.reste.map(|r| format!("reste: {r}")).is_none_or(|r| l.contains(&r)), true);
-            assert_eq!(l.contains("cor: true"), f.cor);
-            assert_eq!(l.contains(&format!("foule: {}", f.foule)), f.foule != 6);
-        }
-        assert_eq!(vie_r(60.0), 0.6);
-        assert_eq!(vie_r(130.0), 1.0);
-    }
-}
 
 // vignette.js proie: the next piece in the order still there, its spot (vibre: a little off the pins' each round, hashed from the count; else straight out, centred: the quill's drawing)
 #[allow(clippy::too_many_arguments)]

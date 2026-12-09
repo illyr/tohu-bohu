@@ -15,7 +15,6 @@ pub use jeu::incarner;
 #[cfg(test)]
 pub use jeu::incarne;
 pub mod pose;
-mod rejeu;
 
 use bevy::{
     prelude::*,
@@ -53,10 +52,9 @@ struct Fige(Option<f32>);
 pub struct HerosPlugin;
 impl Plugin for HerosPlugin {
     fn build(&self, app: &mut App) {
-        let rejeu = std::env::var("TOHU_HEROS").is_ok();
-        if !rejeu && !jeu::actif() { return; }
+        if !jeu::actif() { return; }
         pattes::brancher(app);
-        if rejeu { app.add_systems(PostStartup, rejeu::rejouer); } else { jeu::brancher(app); }
+        jeu::brancher(app);
         app.add_plugins(MaterialPlugin::<Heros>::default())
             .add_systems(PostUpdate, (dessiner, ombres::placer, pattes::cuire).chain().after(TransformSystems::Propagate));
     }

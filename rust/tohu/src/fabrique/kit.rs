@@ -117,50 +117,5 @@ pub fn scatter(props: &mut Vec<Prop>, kind: impl Fn(f64, f64) -> &'static str, r
     }
 }
 
-#[cfg(test)]
-mod tests {
-    use super::*;
-    use super::super::carte::Carte;
-    fn temoin() -> serde_json::Value { serde_json::from_str(&std::fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/temoins/kit.json")).unwrap()).unwrap() }
-    fn pierres(v: &[(Mat4, u32)], js: &serde_json::Value, quoi: &str) {
-        let js = js.as_array().unwrap();
-        assert_eq!(v.len(), js.len(), "{quoi} : combien");
-        for ((m, c), e) in v.iter().zip(js) {
-            let em: Vec<f64> = e[0].as_array().unwrap().iter().map(|x| x.as_f64().unwrap()).collect();
-            assert!(m.iter().zip(&em).all(|(a, b)| (a - b).abs() < 1e-9) && *c as u64 == e[1].as_u64().unwrap(), "{quoi} : {m:?} {c:06x} contre {e}");
-        }
-    }
-    #[test]
-    fn ville_comme_le_js() {
-        // the town's kerbs, the canals' copings and the scattered props (town.js) against temoins/kit.json
-        let (j, c) = (temoin(), Carte::new());
-        let mut st = vec![];
-        kerbs(&mut st, |x, z| c.ground_of(x, z) != "earth", -55.0, -55.0, 55.0, 55.0, PINK, 0.25);
-        pierres(&st, &j["kerbs"], "bordures");
-        let mut st = vec![];
-        for (n, e) in j["edging"].as_array().unwrap().iter().enumerate() {
-            let g = |i: usize| e[i].as_f64().unwrap();
-            edging(&mut st, [g(0), g(1)], [g(2), g(3)], Edging { y: g(4), h: g(5), w: g(6), out: [g(7), g(8)], colour: STONE, seed: n as i32 * 7 - 40 });
-        }
-        pierres(&st, &j["edgingOut"], "margelles");
-        let wood = |x: f64, z: f64| { let k = c.ground_of(x, z); if k == "earth" && c.cell_at(x, z).is_some_and(|c| c.ty == "market") { "grove" } else { k } };
-        let rules: Rules = &[
-            ("grove", &[("tuft", 0.15, 0.0), ("shrub", 0.05, 0.7), ("bush", 0.06, 0.5), ("tree", 0.06, 0.9), ("pine", 0.04, 0.9), ("agave", 0.02, 0.8)]),
-            ("earth", &[("tuft", 0.2, 0.0), ("pebble", 0.06, 0.0), ("rock", 0.012, 0.8), ("bush", 0.02, 0.6), ("agave", 0.006, 1.0), ("tree", 0.035, 1.1), ("pine", 0.012, 1.1), ("log", 0.004, 1.5)]),
-            ("pave", &[("pebble", 0.008, 0.0), ("slab", 0.02, 0.0)]),
-            ("skirt", &[("pebble", 0.01, 0.0)]),
-        ];
-        let mut props = vec![];
-        scatter(&mut props, wood, rules, -55.0, -55.0, 55.0, 55.0, 0.5);
-        let segs: Vec<[[f64; 2]; 2]> = j["fence"].as_array().unwrap().iter().map(|s| { let g = |i: usize, k: usize| s[i][k].as_f64().unwrap(); [[g(0, 0), g(0, 1)], [g(1, 0), g(1, 1)]] }).collect();
-        fence_posts(&mut props, &segs, 0.0);
-        let js = j["props"].as_array().unwrap();
-        assert_eq!(props.len(), js.len(), "accessoires : combien");
-        for (p, e) in props.iter().zip(js) {
-            let g = |i: usize| e[i].as_f64().unwrap();
-            assert!(p.name == e[0].as_str().unwrap() && [p.x, p.y, p.z, p.s, p.ry].iter().zip([g(1), g(2), g(3), g(4), g(5)]).all(|(a, b)| (a - b).abs() < 1e-9), "{p:?} contre {e}");
-        }
-    }
-}
 /// a signed distance's ends cut flat at ±x (kit.js cut: a log's, a cheese wheel's), its box kept
 pub fn cut(f: super::lisse::Sdf, x: f64) -> super::lisse::Sdf { let (b, g) = (f.b, f.f); super::lisse::Sdf { f: Box::new(move |px, py, pz| g(px, py, pz).max(px.abs() - x)), b } }

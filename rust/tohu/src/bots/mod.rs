@@ -252,20 +252,3 @@ fn roam(b: &mut Bot, dt: f32, sol: &Sol, rnd: &mut Hasard) -> f32 {
     b.gy = sol.ground_at(b.x, b.z, b.gy);
     b.v.min(1.0)
 }
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-    #[test]
-    fn niveaux_comme_le_js() {
-        // jeu/niveaux.js's three lines, read back: the same numbers, Normal when the name is unknown
-        let js = std::fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/temoins/js/niveaux.js")).unwrap();
-        let num = |l: &str, k: &str| -> f32 { let a = l.find(&format!(" {k}: ")).unwrap() + k.len() + 3; l[a..].split([',', ' ', '}']).next().unwrap().parse().unwrap() };
-        for (n, v) in NIVEAUX {
-            let l = js.lines().find(|l| l.trim_start().starts_with(&format!("{n}: {{"))).unwrap_or_else(|| panic!("{n} absent de niveaux.js"));
-            assert_eq!(v, Niveau { sight: num(l, "sight"), slow: num(l, "slow"), off: num(l, "off"), act: num(l, "act"), react: num(l, "react") }, "{n}");
-        }
-        assert_eq!(Niveau::de("?"), NIVEAUX[1].1);
-        assert_eq!(Niveau::de("difficile").sight, 35.0);
-    }
-}

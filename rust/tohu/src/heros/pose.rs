@@ -18,7 +18,7 @@ pub struct At {
 }
 // a species as the shader knows it (poc/corps.js): its size and the ball round it standing; its eye's height and its own (especes.js build: eye, height)
 #[derive(Deserialize, Clone)]
-pub struct Espece { #[serde(default)] pub name: String, #[serde(default)] pub oeil: f32, #[serde(default)] pub taille: f32, pub s: f32, pub bs: [f32; 4], #[serde(default)] pub torso_w: f32, #[serde(default)] pub room: f32, pub at: At, #[serde(default)] pub eye: [f32; 4], pub morts: Option<super::morts::Gabarit>, #[serde(default)] pub ombre: Vec<super::ombres::Morceau>, #[serde(default)] pub pb: [Vec<([f32; 3], f32)>; 2] } // pb: the paws in the eye's balls, arms 2 (holding) and 3
+pub struct Espece { #[serde(default)] pub name: String, #[serde(default)] pub oeil: f32, #[serde(default)] pub taille: f32, pub s: f32, pub bs: [f32; 4], #[serde(default)] pub room: f32, pub at: At, #[serde(default)] pub eye: [f32; 4], pub morts: Option<super::morts::Gabarit>, #[serde(default)] pub ombre: Vec<super::ombres::Morceau>, #[serde(default)] pub pb: [Vec<([f32; 3], f32)>; 2] } // pb: the paws in the eye's balls, arms 2 (holding) and 3
 
 impl At {
     // the arm raised to hold the weapon, standing (none when it hangs on the torso)

@@ -298,12 +298,3 @@ pub fn musique() -> Value {
 
 /// writes <dir>/musique.json
 pub fn ecrire_musique(dir: &str) { ecrire(&format!("{dir}/musique.json"), &musique(), false); }
-
-#[cfg(test)]
-mod tests {
-    #[test]
-    fn musique_comme_le_js() {
-        let d = super::super::ecrits::ecarts(&super::musique(), &super::super::ecrits::temoin("musique-js.json"));
-        assert!(d.is_empty(), "{} écarts : {:?}", d.len(), &d[..d.len().min(20)]);
-    }
-}

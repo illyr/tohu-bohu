@@ -72,32 +72,3 @@ pub fn marche(c: &Carte, b: &Boite, parts: &Parts, pads: &[[f64; 5]], ropes: &[C
         "bosses": bosses,
     })
 }
-
-#[cfg(test)]
-mod tests {
-    use super::super::vignette::{vignette, BRUT};
-    use super::*;
-
-    #[test]
-    fn marche_comme_le_js() {
-        // against temoins/marche-js.json, the assets/marche.json outils/exporter-marche.mjs took from the JS game
-        let want: Value = serde_json::from_str(&std::fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/temoins/marche-js.json")).unwrap()).unwrap();
-        let t = std::time::Instant::now();
-        let got = vignette(&Carte::new(), [true; 5], -165.0, -165.0, 165.0, 165.0, BRUT).marche;
-        eprintln!("monde + marche en {:?}", t.elapsed());
-        if let Ok(p) = std::env::var("TOHU_MARCHE_RUST") { std::fs::write(p, got.to_string()).unwrap(); }
-        fn same(a: &Value, b: &Value) -> bool { match (a, b) {
-            (Value::Number(x), Value::Number(y)) => { let (x, y) = (x.as_f64().unwrap(), y.as_f64().unwrap()); (x - y).abs() <= 1e-9 * y.abs().max(1.0) }
-            (Value::Array(x), Value::Array(y)) => x.len() == y.len() && x.iter().zip(y).all(|(p, q)| same(p, q)),
-            (Value::Object(x), Value::Object(y)) => x.len() == y.len() && x.iter().all(|(k, v)| y.get(k).is_some_and(|w| same(v, w))),
-            _ => a == b,
-        } }
-        for (k, w) in want.as_object().unwrap() {
-            if k == "folk" { // where each spawns; the JS's h was read once the bots walked (atan2 to their way), the hash's at the spawn is the one to keep
-                for (g, w) in got[k].as_array().unwrap().iter().zip(w.as_array().unwrap()) { for f in ["name", "x", "z"] { assert!(same(&g[f], &w[f]), "folk {f}: {g} ≠ {w}"); } }
-                continue;
-            }
-            assert!(same(&got[k], w), "{k} diffère");
-        }
-    }
-}

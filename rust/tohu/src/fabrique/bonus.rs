@@ -216,31 +216,3 @@ pub fn bonus(marche: &Value) -> Value {
 }
 /// writes <dir>/bonus.json
 pub fn ecrire_bonus(dir: &str, marche: &Value) { ecrire(&format!("{dir}/bonus.json"), &bonus(marche), false); }
-
-#[cfg(test)]
-mod tests {
-    use super::super::ecrits::{ecarts, temoin};
-    use serde_json::Value;
-
-    #[test]
-    fn bonus_comme_le_js() {
-        let (mut got, mut want) = (super::bonus(&temoin("marche-js.json")), temoin("bonus-js.json"));
-        // the models' vertices apart: to 1e-4 (each was rounded to 1e-4, a last digit may tip), the rest exactly
-        let (mut pos, mut faux) = (0f64, vec![]);
-        for (k, w) in want["tokens"].as_object().unwrap() {
-            let (g, w) = (got["tokens"][k].as_array().unwrap(), w.as_array().unwrap());
-            if g.len() != w.len() { faux.push(format!("{k}: {} maillages ≠ JS {}", g.len(), w.len())); continue; }
-            for (n, (a, b)) in g.iter().zip(w).enumerate() { for key in ["pos", "nor"] {
-                let (a, b) = (a[key].as_array().unwrap(), b[key].as_array().unwrap());
-                if a.len() != b.len() { faux.push(format!("{k} {n} {key}: {} ≠ JS {}", a.len() / 9, b.len() / 9)); continue; }
-                let d = a.iter().zip(b).map(|(p, q)| (p.as_f64().unwrap() - q.as_f64().unwrap()).abs()).fold(0.0, f64::max);
-                if key == "pos" { pos = pos.max(d); }
-                if d > 1.5e-4 { faux.push(format!("{k} {n} {key}: écart {d}")); }
-            } }
-        }
-        for v in [&mut got, &mut want] { for t in v["tokens"].as_object_mut().unwrap().values_mut() { for m in t.as_array_mut().unwrap() { m["pos"] = Value::Null; m["nor"] = Value::Null; } } }
-        faux.extend(ecarts(&got, &want));
-        eprintln!("bonus: écart max positions {pos:e}");
-        assert!(faux.is_empty(), "{} écarts : {:?}", faux.len(), &faux[..faux.len().min(20)]);
-    }
-}

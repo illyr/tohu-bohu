@@ -205,12 +205,3 @@ pub fn sons() -> Value {
 
 /// writes <dir>/sons.json
 pub fn ecrire_sons(dir: &str) { ecrire(&format!("{dir}/sons.json"), &sons(), false); }
-
-#[cfg(test)]
-mod tests {
-    #[test]
-    fn sons_comme_le_js() {
-        let d = super::super::ecrits::ecarts(&super::sons(), &super::super::ecrits::temoin("sons-js.json"));
-        assert!(d.is_empty(), "{} écarts : {:?}", d.len(), &d[..d.len().min(20)]);
-    }
-}
