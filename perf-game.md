@@ -151,6 +151,8 @@ Ce ne sont pas les gros leviers sur un iGPU : il faut d'abord réduire les trian
   - `programme()` et `gpuFini()` rendent la main au fil principal.
 - Calibration bornée : mesure par paquets de 4 images, au plus 20 images ou 0,8 s. Sur le portable, une image de 300 ms faisait 25 s de chargement.
 - Sur le portable, l'étape « territoires » attend derrière les compilations sur le GPU : 61 s à froid, 4,7 s à chaud.
+- Portable à froid (07/12, après le correctif du gel) : 118 s = shaders 73 s, réglage (calibration) 19,8 s, lissage 11,3 s, modèles 6,2 s, territoires 4,9 s, monstres 1,6 s, vie 0,7 s. Les shaders seuls font 62 %, le calcul du monde 21 %.
+- Partage d'une image (portable, pixels ×0,6, 07/12) : CPU logique 1,4–3,3 ms, CPU rendu (three + appels WebGL) 5,7–15,2 ms, GPU attendu 9,5–43,6 ms. Le GPU fait 57 à 70 % de l'image.
 
 ## 8. Calibration au chargement
 

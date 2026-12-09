@@ -1,5 +1,5 @@
 // The centre's town as the kit builds it, inside a box: shown by vignette.js.
-// Meshes of their own go into scene (houses, roof bridges, ropes, stalls, fountain); the rest into parts, for kit.build or the plan.
+// Meshes of their own go into scene (houses, roof bridges, ropes, stalls, the god's bed); the rest into parts, for kit.build or the plan.
 import * as THREE from "three";
 import { AWNINGS, EVENTS, STALLS, at, cellAt, cells, groundOf } from "./carte.js";
 import * as kit from "./kit.js";
@@ -38,8 +38,8 @@ export const town = (scene, x0, z0, x1, z1) => {
   const { rects, bridges } = kit.layout(inside, SALT);
   for (const b of bridges) kit.span(scene, b.p, b.q, b.ra, b.rb, parts, b.A.o.seed);
   for (const x of rects) kit.house(scene, x.r, x.o, parts);
-  // the market: the fountain, the stalls facing out, the same edge on its four sides (benches facing in by the axis street, lamps at the corners)
-  if (within(0, 0)) kit.fountain(scene, parts);
+  // the market: the god's bed, the stalls facing out, the same edge on its four sides (benches facing in by the axis street, lamps at the corners)
+  if (within(0, 0)) kit.dais(scene, parts);
   STALLS.forEach(([x, z], k) => within(x, z) && kit.stall(scene, x, z, Math.abs(x) > Math.abs(z) ? Math.sign(x) * Math.PI / 2 : z > 0 ? 0 : Math.PI, AWNINGS[k % AWNINGS.length]));
   for (let q = 0; q < 4; q++) {
     const turn = ([x, z]) => [[x, z], [-z, x], [-x, -z], [z, -x]][q];

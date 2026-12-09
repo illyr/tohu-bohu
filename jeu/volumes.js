@@ -11,7 +11,7 @@ export const SECTIONS = [ // [clé, nom, ce qu'il règle, l'événement qu'on é
   ["voix", "Voix", "les cris et les « aïe » des héros", "cri.Lapin"],
   ["effets", "Effets", "tirs, impacts, morts, actions E, pas", "tir.Morse"],
   ["monde", "Bêtes du monde", "oiseaux, écureuils, chats, abeilles…", "pigeon"],
-  ["ambiance", "Ambiances", "le vent, l'eau, la fontaine", null],
+  ["ambiance", "Ambiances", "le vent, l'eau, le dieu qui ronfle", null],
   ["interface", "Interface et annonces", "3 2 1, captures, victoire, boutons", "go"],
 ];
 const CLE = "tohu-volumes";

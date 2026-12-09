@@ -1,2 +1,10 @@
 .DS_Store
 .playwright-mcp/
+rust/target/
+rust/essai-shaders/gl/
+rust/essai-shaders/vk/
+rust/tohu/assets/monde.bin
+rust/tohu/assets/heros/
+rust/tohu/assets/marche.json
+rust/tohu/assets/tirs.json
+rust/tohu/assets/coups.json

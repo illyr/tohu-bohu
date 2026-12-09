@@ -10,7 +10,7 @@ SRC = re.compile(r"""(<script[^>]*\ssrc=")([^"/:?]+\.js)(")""")  # <script src="
 
 def build(out: Path, sha: str) -> int:
     shutil.rmtree(out, ignore_errors=True)
-    shutil.copytree(ROOT, out, ignore=shutil.ignore_patterns(".git", ".github", ".playwright-mcp", "node_modules", "test", "zz-*", ".DS_Store"))
+    shutil.copytree(ROOT, out, ignore=shutil.ignore_patterns(".git", ".github", ".playwright-mcp", "node_modules", "rust", "test", "zz-*", ".DS_Store"))
     tagged = 0
     for f in [*out.rglob("*.js"), *out.rglob("*.html")]:
         s = f.read_text(encoding="utf-8")

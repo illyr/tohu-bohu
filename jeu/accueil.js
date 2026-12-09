@@ -1,6 +1,6 @@
 // The game's front: one page, one loading (monde.html), then the room over the living world (user 02/12). Whoever opens it bare hosts a room (its code
 // in the URL), the others open the shared link. In arrival order, each picks one of the species still free; the host adds bots on species nobody took,
-// then « Jouer »: 3 2 1 and the game (vignette.js lancer). The end plays the fountain's ceremony (cine.js), then the recap; « Retour à la room » or, for the host, « Revanche ». The sheets and the big map open
+// then « Jouer »: 3 2 1 and the game (vignette.js lancer). The end plays the god's ceremony (cine.js), then the recap; « Retour à la room » or, for the host, « Revanche ». The sheets and the big map open
 // over the room at once, a clear button back. The host decides everything; the others send it their clicks.
 import { newRoomCode, hostRoom, joinRoom, canalEtat, simule } from "../src/net.js";
 import { JEU } from "../src/version.js";
@@ -95,7 +95,7 @@ export const accueil = (jeu) => {
     if (m.t === "niveau" && NIVEAUX[m.k]) niveauGarde((state.niveau = m.k));
     if (m.t === "fin") { state.fin = finLue(m); sessionStorage.setItem("disc-fin", JSON.stringify(state.fin)); }
     if (m.t === "diagnostic") { state.diag = !!m.on; sessionStorage.setItem("disc-diag", state.diag ? "1" : "0"); }
-    if (m.t === "go" && !turn() && teams() >= 2) { state.go = ++games; state.intro = introVoulue() ? (games === 1 ? "long" : "court") : null; } // the story (cine.js): whole at the evening's first game, the title only after; the host's choice for all
+    if (m.t === "go" && !turn() && teams() >= 2) { state.go = ++games; state.intro = introVoulue() ? "court" : null; } // the title and the dive (cine.js), every game; the host's choice for all
     sessionStorage.setItem("disc-bots", JSON.stringify(state.bots));
   };
   const conns = new Map();

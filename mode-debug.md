@@ -26,7 +26,7 @@ Tout marche, mais rien ne dit à quoi sert chaque outil.
 
 Ce sont les 8 boutons numérotés en haut de l'écran (touches 1 à 8). Chacun ouvre son propre panneau, et seulement le sien.
 
-- **1 Jeu** : armes, pouvoirs E, monstres, monde et zones à risque, bots, score. Plus des scènes toutes prêtes : duel 1 contre 1, 8 bots. Section « Cinématique » (06/12) : Intro longue, Intro courte, et la fin de chacune des 4 équipes ; le menu debug se cache pendant le film, Espace passe, puis retour à l'endroit où l'on était, face aux mannequins.
+- **1 Jeu** : armes, pouvoirs E, monstres, monde et zones à risque, bots, score. Plus des scènes toutes prêtes : duel 1 contre 1, 8 bots. Section « Cinématique » (06/12) : l'intro (titre et plongée ; la longue est retirée le 08/12), et la fin de chacune des 4 équipes ; le menu debug se cache pendant le film, Espace passe, puis retour à l'endroit où l'on était, face aux mannequins.
 - **2 Visuel** : voir plus bas.
 - **3 Perf** : le panneau perf actuel.
 - **4 Réseau** : simulateur de lag, deux joueurs sur une machine, rapports, Parties, Plantages (06/12 : chaque erreur non rattrapée et chaque exception attrapée dans la boucle du jeu, gardées sur cette machine dans IndexedDB, 50 au plus ; la même erreur répétée est comptée (« Fois ») ; ce qui se passait : perso, armes R en cours, sort subi, minute, position ; chaque ligne en JSON, survol = la pile).

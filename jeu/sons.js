@@ -1,14 +1,14 @@
 // Tohu-Bohu : les bruitages (passe son du 04/12, user : « je m'attends à ce que tous les sons du jeu et la musique soient faits »).
 // Tous libres : freesound en CC0 (crédits dans sons/bruits/credits.json) et les bruitages de VSCO 2 CE (CC0). Jamais ElevenLabs.
 // Chaque événement du jeu (EV) pose une ou plusieurs couches, une variante au hasard, la hauteur un peu changée à chaque fois ; placé dans le monde (PannerNode,
-// l'écouteur sur la caméra) quand il a un lieu. Les ambiances (vent, eau, fontaine) passent d'une région à l'autre en fondu. Coupé par localStorage muted=1 (les tests) ; le joueur règle le volume au panneau ♪ (plus de touche J ni de « coupé » retenu : user 05/12).
+// l'écouteur sur la caméra) quand il a un lieu. Les ambiances (vent, eau, le ronflement du dieu) passent d'une région à l'autre en fondu. Coupé par localStorage muted=1 (les tests) ; le joueur règle le volume au panneau ♪ (plus de touche J ni de « coupé » retenu : user 05/12).
 import { Vector3 } from "three";
 
-const BRUITS = {"abeille": 2, "annonce": 2, "arbreacloches": 2, "atterrit": 3, "avalanche": 1, "boing": 3, "bois": 2, "boomerang": 2, "bouclier": 1, "boulefeu": 2, "bulles": 2, "caillou_impact": 3, "carillon": 2, "carton": 2, "chair": 3, "chat": 3, "charabia": 21, "chute_corps": 3, "clic": 2, "cliquet": 1, "cloche_pied": 3, "cor_guerre": 1, "coup": 4, "crachat": 3, "craque_bois": 2, "cri_aigle": 1, "cri_bouquetin": 2, "cri_chouette": 2, "cri_fennec": 1, "cri_grenouille": 1, "cri_lapin": 2, "cri_manchot": 2, "cri_morse": 2, "cri_varan": 2, "crue": 1, "cuilleres": 1, "defaite": 2, "ding": 2, "eboulement": 1, "ecureuil": 2, "electrique": 3, "envol": 2, "essence": 1, "etoiles": 2, "explosion": 3, "fanfare": 1, "flechette": 3, "flexatone": 2, "flexlong": 1, "gel": 2, "glace_casse": 3, "glace_tir": 1, "glisse": 2, "go": 2, "gonfle": 1, "gongfrotte": 1, "gresille": 1, "harpon": 1, "hypnose": 2, "lance_pierre": 1, "lave": 1, "metal": 4, "pas_bois": 4, "pas_eau": 4, "pas_geant": 2, "pas_herbe": 4, "pas_neige": 4, "pas_pave": 4, "pas_roche": 4, "pas_sable": 4, "pie": 1, "piege": 1, "pigeon": 2, "plante": 3, "plouf": 2, "poele": 1, "poisson": 2, "pop": 2, "pouf": 3, "powerup": 3, "raclement": 2, "ramasse": 1, "rat": 2, "roar_dragon": 2, "roar_geant": 2, "roar_tortue": 1, "rougegorge": 2, "saut": 1, "sifflet_chute": 1, "sirene": 1, "slapstick": 2, "soin": 2, "souffle": 4, "splat": 4, "squelch": 3, "swish": 3, "taupe": 1, "tic": 2, "tremplin": 1, "vautour": 1, "verre": 4, "vibraslap": 2, "victoire": 1, "zap": 3, "zoom": 1}; // clé → nombre de variantes (sons/bruits/<clé>-<i>.mp3)
-const BOUCLES = ["brise", "fontaine", "ruisseau", "vent_desert", "vent_froid", "vent_montagne"]; // les ambiances, chargées en entrant dans leur région (sons/bruits/<clé>.mp3)
+const BRUITS = {"abeille": 2, "annonce": 2, "arbreacloches": 2, "atterrit": 3, "avalanche": 1, "boing": 3, "bois": 2, "boomerang": 2, "bouclier": 1, "boulefeu": 2, "bulles": 2, "caillou_impact": 3, "carillon": 2, "carton": 2, "claque": 2, "dieu_baille": 2, "dieu_eternue": 2, "dieu_rit": 2, "dieu_rote": 2, "chair": 3, "chat": 3, "charabia": 21, "chute_corps": 3, "clic": 2, "cliquet": 1, "cloche_pied": 3, "cor_guerre": 1, "coup": 4, "crachat": 3, "craque_bois": 2, "cri_aigle": 1, "cri_bouquetin": 2, "cri_chouette": 2, "cri_fennec": 1, "cri_grenouille": 1, "cri_lapin": 2, "cri_manchot": 2, "cri_morse": 2, "cri_varan": 2, "crue": 1, "cuilleres": 1, "defaite": 2, "ding": 2, "eboulement": 1, "ecureuil": 2, "electrique": 3, "envol": 2, "essence": 1, "etoiles": 2, "explosion": 3, "fanfare": 1, "flechette": 3, "flexatone": 2, "flexlong": 1, "gel": 2, "glace_casse": 3, "glace_tir": 1, "glisse": 2, "go": 2, "gonfle": 1, "gongfrotte": 1, "gresille": 1, "harpon": 1, "hypnose": 2, "lance_pierre": 1, "lave": 1, "metal": 4, "pas_bois": 4, "pas_eau": 4, "pas_geant": 2, "pas_herbe": 4, "pas_neige": 4, "pas_pave": 4, "pas_roche": 4, "pas_sable": 4, "pie": 1, "piege": 1, "pigeon": 2, "plante": 3, "plouf": 2, "poele": 1, "poisson": 2, "pop": 2, "pouf": 3, "powerup": 3, "raclement": 2, "ramasse": 1, "rat": 2, "roar_dragon": 2, "roar_geant": 2, "roar_tortue": 1, "rougegorge": 2, "saut": 1, "sifflet_chute": 1, "sirene": 1, "slapstick": 2, "soin": 2, "souffle": 4, "splat": 4, "squelch": 3, "swish": 3, "taupe": 1, "tic": 2, "tremplin": 1, "vautour": 1, "verre": 4, "vibraslap": 2, "victoire": 1, "zap": 3, "zoom": 1}; // clé → nombre de variantes (sons/bruits/<clé>-<i>.mp3)
+const BOUCLES = ["brise", "ronfle", "ruisseau", "vent_desert", "vent_froid", "vent_montagne"]; // les ambiances, chargées en entrant dans leur région (sons/bruits/<clé>.mp3)
 
 // le gain (dB) qui met chaque clé au même niveau perçu (−18 dB momentané, 400 ms), +8 dB au plus : un harpon sec et un cri tenu sonnent pareil à volume égal (généré)
-const NIV = {"abeille": -0.9, "annonce": 4.2, "arbreacloches": -2.3, "atterrit": 3.2, "avalanche": -1.3, "boing": 0.9, "bois": 5.5, "boomerang": -0.2, "bouclier": -1.6, "boulefeu": -1.5, "bulles": -3.7, "caillou_impact": 8, "carillon": -3.5, "carton": 1.5, "chair": 4.2, "chat": -1.6, "charabia": 0, "chute_corps": 1.5, "clic": 2.4, "cliquet": 0.3, "cloche_pied": -0.8, "cor_guerre": -4.5, "coup": 4.3, "crachat": 4.6, "craque_bois": 3.9, "cri_aigle": -2.7, "cri_bouquetin": 1.9, "cri_chouette": -2.9, "cri_fennec": -3.0, "cri_grenouille": -1.6, "cri_lapin": -1.7, "cri_manchot": -1.1, "cri_morse": -0.8, "cri_varan": 2.0, "crue": 1.4, "cuilleres": 8, "defaite": -2.0, "ding": 1.8, "eboulement": -1.7, "ecureuil": 0.6, "electrique": 2.9, "envol": 6.5, "essence": -1.7, "etoiles": 0.6, "explosion": 1.6, "fanfare": -2.8, "flechette": 4.3, "flexatone": 0.1, "flexlong": -0.6, "gel": -2.4, "glace_casse": 7.0, "glace_tir": 4.9, "glisse": -0.3, "go": -1.3, "gonfle": -2.1, "gongfrotte": -2.7, "gresille": -3.2, "harpon": 7.0, "hypnose": -0.6, "lance_pierre": 8, "lave": -0.3, "metal": 0.7, "pas_bois": 2.2, "pas_eau": 8, "pas_geant": -1.7, "pas_herbe": 7.4, "pas_neige": 2.3, "pas_pave": 5.6, "pas_roche": 3.4, "pas_sable": 7.8, "pie": -1.2, "piege": 2.0, "pigeon": -1.6, "plante": 3.4, "plouf": -0.9, "poele": 2.2, "poisson": 8, "pop": 2.5, "pouf": 0.9, "powerup": -1.0, "raclement": -0.2, "ramasse": -3.5, "rat": 0.7, "roar_dragon": -1.7, "roar_geant": -2.7, "roar_tortue": -2.6, "rougegorge": 0.2, "saut": 2.0, "sifflet_chute": -2.8, "sirene": -6, "slapstick": 8, "soin": -2.2, "souffle": 2.2, "splat": 4.1, "squelch": 5.1, "swish": 2.7, "taupe": 3.5, "tic": 4.8, "tremplin": 0.0, "vautour": -0.6, "verre": 8, "vibraslap": 1.3, "victoire": -2.8, "zap": 3.7, "zoom": 8};
+const NIV = {"abeille": -0.9, "annonce": 4.2, "arbreacloches": -2.3, "atterrit": 3.2, "avalanche": -1.3, "boing": 0.9, "bois": 5.5, "boomerang": -0.2, "bouclier": -1.6, "boulefeu": -1.5, "bulles": -3.7, "caillou_impact": 8, "carillon": -3.5, "carton": 1.5, "claque": 4, "dieu_baille": 0, "dieu_eternue": 0, "dieu_rit": 0, "dieu_rote": 0.5, "chair": 4.2, "chat": -1.6, "charabia": 0, "chute_corps": 1.5, "clic": 2.4, "cliquet": 0.3, "cloche_pied": -0.8, "cor_guerre": -4.5, "coup": 4.3, "crachat": 4.6, "craque_bois": 3.9, "cri_aigle": -2.7, "cri_bouquetin": 1.9, "cri_chouette": -2.9, "cri_fennec": -3.0, "cri_grenouille": -1.6, "cri_lapin": -1.7, "cri_manchot": -1.1, "cri_morse": -0.8, "cri_varan": 2.0, "crue": 1.4, "cuilleres": 8, "defaite": -2.0, "ding": 1.8, "eboulement": -1.7, "ecureuil": 0.6, "electrique": 2.9, "envol": 6.5, "essence": -1.7, "etoiles": 0.6, "explosion": 1.6, "fanfare": -2.8, "flechette": 4.3, "flexatone": 0.1, "flexlong": -0.6, "gel": -2.4, "glace_casse": 7.0, "glace_tir": 4.9, "glisse": -0.3, "go": -1.3, "gonfle": -2.1, "gongfrotte": -2.7, "gresille": -3.2, "harpon": 7.0, "hypnose": -0.6, "lance_pierre": 8, "lave": -0.3, "metal": 0.7, "pas_bois": 2.2, "pas_eau": 8, "pas_geant": -1.7, "pas_herbe": 7.4, "pas_neige": 2.3, "pas_pave": 5.6, "pas_roche": 3.4, "pas_sable": 7.8, "pie": -1.2, "piege": 2.0, "pigeon": -1.6, "plante": 3.4, "plouf": -0.9, "poele": 2.2, "poisson": 8, "pop": 2.5, "pouf": 0.9, "powerup": -1.0, "raclement": -0.2, "ramasse": -3.5, "rat": 0.7, "roar_dragon": -1.7, "roar_geant": -2.7, "roar_tortue": -2.6, "rougegorge": 0.2, "saut": 2.0, "sifflet_chute": -2.8, "sirene": -6, "slapstick": 8, "soin": -2.2, "souffle": 2.2, "splat": 4.1, "squelch": 5.1, "swish": 2.7, "taupe": 3.5, "tic": 4.8, "tremplin": 0.0, "vautour": -0.6, "verre": 8, "vibraslap": 1.3, "victoire": -2.8, "zap": 3.7, "zoom": 8};
 
 // [clé, volume, hauteur, aléa de hauteur] ; hauteur 1 par défaut, aléa ±6 %
 const EV = {
@@ -122,6 +122,14 @@ const EV = {
   "monstre.montagne": [["cri_aigle", 0.9, 0.7]],
   "monstre.coup": [["explosion", 0.8, 0.7], ["pas_geant", 0.6]],
   danger: [["annonce", 0.7, 0.7]],
+  // le dieu Tohu-Bohu (monstres.js dieu) : grave, c'est un gros hippopotame
+  "dieu.baille": [["dieu_baille", 0.9, 0.7, 0.04]],
+  "dieu.rit": [["dieu_rit", 0.95, 0.75, 0.04]],
+  "dieu.rote": [["dieu_rote", 0.95, 0.6, 0.04]],
+  "dieu.eternue": [["dieu_eternue", 0.95, 0.65, 0.04]],
+  "dieu.claque": [["claque", 0.9, 0.6, 0.08]],
+  "dieu.tape": [["pas_geant", 0.9, 0.8], ["caillou_impact", 0.4, 0.7]],
+  "dieu.roule": [["pas_geant", 0.8, 0.6], ["raclement", 0.4, 0.6]],
   eboulement: [["eboulement", 0.9]],
   avalanche: [["avalanche", 0.9]],
   crue: [["crue", 0.9]],
@@ -262,13 +270,20 @@ export const FAMILLES = [
     ["go", "Go !", "le départ de la partie"],
     ["capture", "monument pris par ton équipe", "ton équipe prend un monument"],
     ["capture.perdue", "monument pris par l'ennemi", "une équipe ennemie prend un monument"],
-    ["orbe", "l'orbe apparaît", "l'orbe apparaît à la fontaine de Tohubourg"],
+    ["orbe", "l'orbe apparaît", "la bille de Tohu-Bohu roule près de lui"],
     ["orbe.prise", "l'orbe ramassée", "quelqu'un ramasse l'orbe : un monstre va se réveiller"],
     ["monstre.froid", "réveil : géant de glace", "l'orbe réveille le géant de glace de la Grelotte"],
     ["monstre.campagne", "réveil : tortue", "l'orbe réveille la tortue de la Verdouille"],
     ["monstre.desert", "réveil : dragon", "l'orbe réveille le dragon du Sablazar"],
     ["monstre.montagne", "réveil : aigle géant", "l'orbe réveille l'aigle géant du Rocabrupt"],
     ["monstre.coup", "coup du monstre", "le monstre frappe la zone où il y a le plus d'ennemis"],
+    ["dieu.baille", "le dieu bâille", "Tohu-Bohu bâille au centre (intro)"],
+    ["dieu.rit", "le dieu rit", "Tohu-Bohu éclate de rire (fin de partie)"],
+    ["dieu.rote", "le dieu rote", "Tohu-Bohu rote : la lave déborde"],
+    ["dieu.eternue", "le dieu éternue", "Tohu-Bohu éternue : le fleuve déborde"],
+    ["dieu.claque", "le dieu applaudit", "Tohu-Bohu claque des mains : le combat commence"],
+    ["dieu.tape", "le dieu tape", "Tohu-Bohu tape le sol : le pont tombe"],
+    ["dieu.roule", "le dieu se roule", "Tohu-Bohu se roule sur le dos : les rochers tombent"],
     ["danger", "annonce d'un danger", "un danger de zone est annoncé (toutes les 150 s)"],
     ["eboulement", "éboulement", "l'éboulement tombe (le Rocabrupt)"],
     ["avalanche", "avalanche", "l'avalanche dévale (la Grelotte)"],
@@ -308,13 +323,13 @@ const AMB = {
   desert: [["vent_desert", 0.6]],
   montagne: [["vent_montagne", 0.6], ["ruisseau", 0.15]],
   campagne: [["brise", 0.6], ["ruisseau", 0.2]],
-  centre: [["brise", 0.3]], // la ville est vide (user 04/12) : un peu de vent, plus de foule ; la fontaine a sa propre boucle, placée
+  centre: [["brise", 0.3]], // la ville est vide (user 04/12) : un peu de vent, plus de foule ; le dieu ronfle, une boucle placée
 };
-// la fontaine de Tohubourg (town.js : kit.fountain en 0, 0) : une boucle placée dans le monde, pleine à 4 m, −9 dB à 8 m, −18 à 16 m, −27 à 32 m (user 04/12 : « doit dépendre de la distance ») ; chargée à moins de 55 m
-const FONTAINE = { x: 0, y: 1, z: 0, vol: 0.6, ref: 4, pente: 1.5, loin: 45 };
+// le dieu Tohu-Bohu couché en 0, 0 (il a remplacé la fontaine 09/12) ronfle : une boucle placée dans le monde, pleine à 6 m, puis −9 dB à chaque doublement (user 04/12 : « doit dépendre de la distance ») ; chargée à moins de 55 m
+const DIEU = { x: 0, y: 2, z: 0, vol: 0.6, ref: 6, pente: 1.5, loin: 45 };
 
 export const sons = (() => {
-  let forceZ, ctx = null, out = null, on = true, volume = 0.8, voix = 0, amb = {}, zone = null, fontaine = null;
+  let forceZ, ctx = null, out = null, on = true, volume = 0.8, voix = 0, amb = {}, zone = null, ronfle = null;
   const gains = { voix: 1, effets: 0.9, monde: 0.8, ambiance: 0.6, interface: 0.8 }, bus = {};
   const bufs = {}, enCours = {}, dernier = {}, vifs = new WeakMap();
   try { on = localStorage.getItem("muted") !== "1"; } catch {}
@@ -371,18 +386,18 @@ export const sons = (() => {
     Object.assign(ecoute, { x: p.x, y: p.y, z: p.z });
     if (L.positionX) { L.positionX.value = p.x; L.positionY.value = p.y; L.positionZ.value = p.z; L.forwardX.value = dir.x; L.forwardY.value = dir.y; L.forwardZ.value = dir.z; L.upX.value = 0; L.upY.value = 1; L.upZ.value = 0; }
     else { L.setPosition(p.x, p.y, p.z); L.setOrientation(dir.x, dir.y, dir.z, 0, 1, 0); }
-    const d = Math.hypot(p.x - FONTAINE.x, p.z - FONTAINE.z), ici = forceZ === "centre"; // l'ambiance Tohubourg imposée au banc 7 : la fontaine à l'oreille
-    if (!fontaine && (d < FONTAINE.loin + 10 || ici)) {
+    const d = Math.hypot(p.x - DIEU.x, p.z - DIEU.z), ici = forceZ === "centre"; // l'ambiance Tohubourg imposée au banc 7 : le dieu à l'oreille
+    if (!ronfle && (d < DIEU.loin + 10 || ici)) {
       const g = ctx.createGain(), pa = ctx.createPanner();
-      Object.assign(pa, { panningModel: "equalpower", distanceModel: "exponential", refDistance: FONTAINE.ref, rolloffFactor: FONTAINE.pente });
+      Object.assign(pa, { panningModel: "equalpower", distanceModel: "exponential", refDistance: DIEU.ref, rolloffFactor: DIEU.pente });
       g.gain.value = 0; g.connect(pa); pa.connect(bus.ambiance);
-      fontaine = { g, pa, on: null };
-      charge("fontaine").then((b) => { if (!b) return; const s = ctx.createBufferSource(); s.buffer = b; s.loop = true; s.connect(g); s.start(); });
+      ronfle = { g, pa, on: null };
+      charge("ronfle").then((b) => { if (!b) return; const s = ctx.createBufferSource(); s.buffer = b; s.loop = true; s.connect(g); s.start(); });
     }
-    if (fontaine) {
-      const on = forceZ === undefined || ici, [x, y, zz] = ici ? [p.x, p.y, p.z] : [FONTAINE.x, FONTAINE.y, FONTAINE.z];
-      fontaine.pa.positionX.value = x; fontaine.pa.positionY.value = y; fontaine.pa.positionZ.value = zz;
-      if (fontaine.on !== on) { fontaine.on = on; fontaine.g.gain.cancelScheduledValues(t); fontaine.g.gain.setValueAtTime(fontaine.g.gain.value, t); fontaine.g.gain.linearRampToValueAtTime(on ? FONTAINE.vol : 0, t + 1.5); }
+    if (ronfle) {
+      const on = forceZ === undefined || ici, [x, y, zz] = ici ? [p.x, p.y, p.z] : [DIEU.x, DIEU.y, DIEU.z];
+      ronfle.pa.positionX.value = x; ronfle.pa.positionY.value = y; ronfle.pa.positionZ.value = zz;
+      if (ronfle.on !== on) { ronfle.on = on; ronfle.g.gain.cancelScheduledValues(t); ronfle.g.gain.setValueAtTime(ronfle.g.gain.value, t); ronfle.g.gain.linearRampToValueAtTime(on ? DIEU.vol : 0, t + 1.5); }
     }
     if (forceZ !== undefined) z = forceZ;
     if (z === zone) return;
@@ -445,7 +460,7 @@ export const sons = (() => {
       if (v != null) { volume = v; if (out) out.gain.value = v; }
       for (const k in b ?? {}) if (k in gains) { gains[k] = b[k]; if (bus[k]) bus[k].gain.value = b[k]; }
     },
-    etat: () => ({ on, ctx: ctx?.state, volume, bus: { ...gains }, voix, zone, fontaine: fontaine && { on: fontaine.on, gain: +fontaine.g.gain.value.toFixed(2), x: fontaine.pa.positionX.value, z: fontaine.pa.positionZ.value }, charges: Object.keys(bufs).filter((k) => /-\d+$/.test(k)).length, total: Object.values(BRUITS).reduce((a, b) => a + b, 0) }),
+    etat: () => ({ on, ctx: ctx?.state, volume, bus: { ...gains }, voix, zone, ronfle: ronfle && { on: ronfle.on, gain: +ronfle.g.gain.value.toFixed(2), x: ronfle.pa.positionX.value, z: ronfle.pa.positionZ.value }, charges: Object.keys(bufs).filter((k) => /-\d+$/.test(k)).length, total: Object.values(BRUITS).reduce((a, b) => a + b, 0) }),
     liste: () => Object.keys(EV),
     bus: (ev) => BUS[ev],
     couches: (ev) => EV[ev] ?? [],

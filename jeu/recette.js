@@ -370,7 +370,7 @@ sc("equilibre.parties", 7, "room", "Parties à 8 : qui marque, qui gagne ?", "N 
 });
 
 // ---- campagne 8 : la perf
-sc("perf.scenes", 8, "debug", "Les scènes du banc Perf, à la résolution choisie", "chaque scène (fontaine, rue, porte, campagne, combat à 8 dont 4 mourants) sous 16,7 ms par image, le GPU attendu ; appels de dessin notés", async (t) => {
+sc("perf.scenes", 8, "debug", "Les scènes du banc Perf, à la résolution choisie", "chaque scène (dieu, rue, porte, campagne, combat à 8 dont 4 mourants) sous 16,7 ms par image, le GPU attendu ; appels de dessin notés", async (t) => {
   await neuf();
   const ratio = window.renderer.getPixelRatio();
   t.note("résolution", `×${r1(ratio)} (${innerWidth}×${innerHeight})`);

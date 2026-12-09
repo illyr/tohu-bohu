@@ -132,7 +132,7 @@ export const drawWorld = async (canvas, { picks = [], pics, big = false, focus =
     g.fillStyle = INK; g.fillRect(u - 1.2 * s, v - r * 0.55, 2.4 * s, r * 1.1); g.beginPath(); g.moveTo(u, v - r * 0.55); g.lineTo(u + r * 0.55, v - r * 0.3); g.lineTo(u, v - r * 0.05); g.fill();
     if (big) label(m.name, u, v - r - 6 * s, 8.5 * s, INK, "#f6efe0ec");
   }
-  { const [u, v] = at(0, 0), r = 6 * s; g.beginPath(); g.moveTo(u, v - r * 1.3); g.lineTo(u + r, v); g.lineTo(u, v + r * 1.3); g.lineTo(u - r, v); g.closePath(); g.fillStyle = "#d8b4ff"; g.fill(); g.lineWidth = 1.5 * s; g.strokeStyle = INK; g.stroke(); } // the fountain, where the orb shows
+  { const [u, v] = at(0, 0), r = 6 * s; g.beginPath(); g.moveTo(u, v - r * 1.3); g.lineTo(u + r, v); g.lineTo(u, v + r * 1.3); g.lineTo(u - r, v); g.closePath(); g.fillStyle = "#d8b4ff"; g.fill(); g.lineWidth = 1.5 * s; g.strokeStyle = INK; g.stroke(); } // the god Tohu-Bohu, where the orb shows
   for (const [z, [name, x, y]] of Object.entries(REGIONS)) { const [u, v] = big ? at(...SPOT[z]) : at(x, y); title(name, u, v + (big ? 0 : z === "centre" ? 24 : 30) * s, (big ? 17 : 17) * s); }
   picks.forEach(({ card, mine, bot }, i) => { // who starts where: the face cut from the portrait, ringed with its colour, gold for me
     const p = startOf(card, CARDS), [u, v] = at(p.x, p.z), r = (big ? 13 : 22) * s, img = faces[i];
@@ -150,7 +150,7 @@ const OCT = (fill, flag = false) => `<svg viewBox="-12 -12 24 24"><path d="M4.6-
 const MARKS = [
   [`<svg viewBox="-12 -12 24 24"><circle r="10" fill="#8fd0ff" stroke="#ffd84a" stroke-width="3"/><circle cy="-2" r="3.4" fill="#fff8"/><path d="M-6 7C-5 2 5 2 6 7" fill="#fff8"/></svg>`, "Toi, à ton départ", "anneau doré ; les autres : anneau blanc, 🤖 pour un bot"],
   [OCT("#e8e0f0", true), "Monument", "Le Géant de neige, la Tour, le Pic, le Grand Arbre : chacun dans un anneau de runes à prendre"],
-  [`<svg viewBox="-12 -12 24 24"><path d="M0-11L8 0L0 11L-8 0Z" fill="#d8b4ff" stroke="${INK}" stroke-width="2"/></svg>`, "La fontaine", `au milieu ${nom("centre", "du")} : l'orbe y apparaît`],
+  [`<svg viewBox="-12 -12 24 24"><path d="M0-11L8 0L0 11L-8 0Z" fill="#d8b4ff" stroke="${INK}" stroke-width="2"/></svg>`, "Tohu-Bohu", `le dieu couché au milieu ${nom("centre", "du")} : sa bille, l'orbe, roule près de lui`],
   [OCT("#7fe0ff"), "Tremplin", "te lance sur un toit, une mesa ou la corniche du dessus"],
   [`<svg viewBox="-12 -12 24 24"><circle r="10" fill="none" stroke="#ff8a5a" stroke-width="2" stroke-dasharray="4 3"/><text y="4.5" text-anchor="middle" font-size="12" fill="#ffd0b8">⚠</text></svg>`, "Zone à risque", "éboulement, avalanche, crue de lave, crue du fleuve, pont qui s'effondre"],
   [`<b class="nom">Tunnel</b>`, "Passage", `tunnels, défilé, corniche : d'un territoire au voisin sans passer par ${nom("centre", "le")}`],

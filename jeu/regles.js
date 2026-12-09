@@ -40,6 +40,7 @@ export const regles = (R, GOAL) => {
   const steps = [
     ["Choisis ton animal", "Huit animaux, deux par territoire : les deux d'un même territoire font équipe. Quatre équipes, et des bots pour les places vides."],
     ["Marque des points", "Abats, démembre, ramasse les essences de tes victimes, prends les monuments et tiens-les."],
+    ["Fais rire le dieu", `Au milieu ${nom("centre", "du")} est couché <b>Tohu-Bohu</b>, le dieu qui s'ennuie : il a fait les régions et les animaux pour se distraire. L'équipe qui le fait le plus rire aura son vœu.`],
     ["Gagne", `La première équipe à ${GOAL} points gagne. Ou, en partie au temps, la meilleure au bout du chrono ; à égalité, le point suivant gagne.`],
   ];
   return `<main>
@@ -74,9 +75,9 @@ ${card("monument", "#e8e0f0", "Territoires et monuments", `<p>Chaque territoire 
 ${card("retour", "#8fd0ff", "Mourir et revenir", `<ul><li>Ta mort dure <b>${fr(R.MORT)} s</b>, la même pour toutes : tu la regardes de loin, d'abord ta tête, puis ton tueur dans le cadre (la souris tourne autour), et un compteur te dit quand tu reviens. Puis ton corps brûle en essence et tu reviens <b>près de ton monument</b>.</li>
 <li>Si une autre équipe tient le monument de ton territoire, c'est l'<b>exil</b> : tu reviens loin, à 45–70 m du monument.</li>
 <li>Reprends ton monument pour revenir chez toi !</li></ul>`)}
-${card("orbe", "#c49aff", "L'orbe et les monstres", `<ul><li>L'orbe apparaît à la <b>fontaine</b> ${nom("centre", "du")} ${R.ORB.first} s après le début, puis ${R.ORB.again / 60} min après chaque usage.</li>
+${card("orbe", "#c49aff", "L'orbe et les monstres", `<ul><li>L'orbe, c'est la bille de <b>Tohu-Bohu</b> : elle roule près de lui, ${nom("centre", "au")}, ${R.ORB.first} s après le début, puis ${R.ORB.again / 60} min après chaque usage.</li>
 <li>Prends-la : tu la portes au-dessus de la tête, et tu la lâches si tu tombes.</li>
-<li>Porte-la dans un <b>anneau de ton équipe</b> : le monstre de cette région se réveille (le Géant de glace, la Tortue de terre, le Dragon, le Grand Aigle).</li>
+<li>Porte-la dans un <b>anneau de ton équipe</b> : le monstre de cette région, un des animaux du dieu, se réveille (le Géant de glace, la Tortue de terre, le Dragon, le Grand Aigle).</li>
 <li>Il prévient ${R.FURY.warn} s, puis frappe ${R.FURY.strike} s la région où il y a le plus d'ennemis du porteur. Ses victimes comptent pour le porteur. Un seul monstre à la fois, et rien ne l'arrête.</li></ul>`)}
 ${card("coeur", "#ff6a7a", "La vie et les cœurs", `<ul><li>La vie ne remonte pas toute seule : seuls les <b>cœurs</b> soignent.</li>
 <li>Trois par territoire, deux ${nom("centre", "au")}. Passe dessus : <b>+${R.HEAL}</b> de vie, et les brûlures et le gel s'arrêtent.</li>
@@ -90,12 +91,12 @@ ${card("monde", "#a8c8e0", "Le monde", `<ul><li>La <b>lave</b>, le <b>vide</b> e
 <li>Les <b>tremplins</b> lancent sur les toits, les mesas, la corniche du dessus.</li>
 <li>Les <b>passages</b> (tunnels, défilé, corniche) relient deux territoires voisins sans passer par ${nom("centre", "le")}.</li>
 <li><b>M</b> ouvre toute la carte : tu es intouchable mais immobile, ${R.GUARD.most} s au plus, puis ${R.GUARD.rest / 60} min de recharge.</li></ul>`)}
-${card("risques", "#ff9a5a", "Les zones à risque", `<p>Toutes les ${(R.RISQUE.every / 60).toLocaleString("fr-FR")} min (la première après ${(R.RISQUE.first / 60).toLocaleString("fr-FR")} min), un coup du sort frappe une région : il s'annonce ${R.RISQUE.warn} s avant, avec un ⚠ en haut de l'écran. Ceux qui sont chez eux ne craignent rien : ils connaissent leur terre. Ses morts ne rapportent rien à personne.</p><ul>
-<li><b>Éboulement</b>, ${nom("montagne", "au")} : des rochers tombent ${R.RISQUE.rocks} s au pied des falaises. Leur ombre au sol prévient ; dessous, ${R.RISQUE.damage} de dégâts et un choc.</li>
-<li><b>Avalanche</b>, ${nom("froid", "au")} : un mur de neige dévale le massif vers le sud. Pris dedans : ${R.RISQUE.damage} de dégâts, projeté et étourdi.</li>
-<li><b>Crue de lave</b>, ${nom("desert", "au")} : la lave déborde sur les berges, case après case, ${R.RISQUE.hold} s. Qui s'y trouve meurt.</li>
-<li><b>Crue du fleuve</b>, ${nom("campagne", "au")} : le fleuve déborde ${R.RISQUE.hold} s et entraîne vers la cascade. Remonte le courant ou sors de l'eau.</li>
-<li><b>Pont qui s'effondre</b>, ${nom("centre", "au")} : le pont du canal tremble, puis tombe à l'eau. Il revient ${R.RISQUE.gone} s plus tard. Personne n'est épargné.</li></ul>`)}
+${card("risques", "#ff9a5a", "Les zones à risque", `<p>Toutes les ${(R.RISQUE.every / 60).toLocaleString("fr-FR")} min (la première après ${(R.RISQUE.first / 60).toLocaleString("fr-FR")} min), Tohu-Bohu a une humeur, et une région en pâtit : elle s'annonce ${R.RISQUE.warn} s avant, avec un ⚠ en haut de l'écran. Ceux qui sont chez eux ne craignent rien : ils connaissent leur terre. Ses morts ne rapportent rien à personne.</p><ul>
+<li><b>Éboulement</b>, ${nom("montagne", "au")}, quand il se roule par terre : des rochers tombent ${R.RISQUE.rocks} s au pied des falaises. Leur ombre au sol prévient ; dessous, ${R.RISQUE.damage} de dégâts et un choc.</li>
+<li><b>Avalanche</b>, ${nom("froid", "au")}, quand il se gratte le bonnet : un mur de neige dévale le massif vers le sud. Pris dedans : ${R.RISQUE.damage} de dégâts, projeté et étourdi.</li>
+<li><b>Crue de lave</b>, ${nom("desert", "au")}, quand il rote : la lave déborde sur les berges, case après case, ${R.RISQUE.hold} s. Qui s'y trouve meurt.</li>
+<li><b>Crue du fleuve</b>, ${nom("campagne", "au")}, quand il éternue : le fleuve déborde ${R.RISQUE.hold} s et entraîne vers la cascade. Remonte le courant ou sors de l'eau.</li>
+<li><b>Pont qui s'effondre</b>, ${nom("centre", "au")}, quand il tape du poing : le pont du canal tremble, puis tombe à l'eau. Il revient ${R.RISQUE.gone} s plus tard. Personne n'est épargné.</li></ul>`)}
 ${card("equipes", "#f0b050", "Équipes et bots", `<ul><li>Deux animaux du même territoire font équipe : pas de tir ami entre eux.</li>
 <li>L'hôte de la room remplit les places vides de bots, de Facile à Difficile.</li>
 <li>Pour lancer, il faut au moins deux équipes.</li></ul>`)}

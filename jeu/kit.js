@@ -121,13 +121,13 @@ void main() { ${cycle} float t = (c - 0.68 - seed * 0.05) / 0.27, peak = (wave.y
   const burst = new THREE.Points(pg, pm);
   for (const o of [crests, burst]) { o.frustumCulled = false; o.userData.cat = "eau"; scene.add(o); }
   ticks.push((dt) => (uniforms.time.value += dt));
-  return (px, pz) => { // the push, in m/s, of a wave's burst falling on (px, pz), the same beat as the shaders: inland, while the spray comes down on the cliff's top
+  return Object.assign((px, pz) => { // the push, in m/s, of a wave's burst falling on (px, pz), the same beat as the shaders: inland, while the spray comes down on the cliff's top
     for (const [[x, z, a, b], f] of spots.map((p, f) => [p, f])) {
       const w = hash(f, 160), v = uniforms.time.value / (45 + w * 20) + w * 7, c = v - Math.floor(v), out = (px - x) * a + (pz - z) * b, along = (pz - z) * a - (px - x) * b;
       if (c > 0.69 && c < 0.77 && out > -9 && out < 2 && Math.abs(along) < (30 + w * 20) * 0.85) { const k = 7 * Math.sin((Math.PI * (c - 0.69)) / 0.08); return [-a * k, -b * k]; }
     }
     return null;
-  };
+  }, { spots, crests, burst }); // spots, crests, burst: for the Rust exporter (rust/tohu/outils/exporter-dangers.mjs)
 };
 export const vents = (scene, spots) => { // spots: [x, y, z] on the lava; a bubble swells and bursts, a puff of steam rises where it burst
   const pos = [], seed = [], kind = [];
@@ -1843,82 +1843,22 @@ export const stall = (scene, x, z, ry, colour) => {
   scene.add(g);
 };
 
-// the market's fountain: a plinth step, a basin of pink stones in two courses under a coping, a column ringed in violet, a scalloped bowl pouring four streams; the water rippling, tiny water lilies drifting round, ivy spilling over the rims; the coping and the plinth stand in solids, to step on
-const pool = (r, y, hits, time) => { // a round sheet of water: slow swell, rings spreading from where the water falls, foam there and along the rim
-  const m = new THREE.ShaderMaterial({ fog: true, uniforms: { ...THREE.UniformsUtils.clone(THREE.UniformsLib.fog), time, R: { value: r }, hits: { value: hits.map(([x, z]) => new THREE.Vector2(x, z)) } },
-    vertexShader: `#include <fog_pars_vertex>
-varying vec2 vP; void main() { vP = position.xz; vec4 mvPosition = modelViewMatrix * vec4(position, 1.0); gl_Position = projectionMatrix * mvPosition;
-#include <fog_vertex>
-}`,
-    fragmentShader: `#include <fog_pars_fragment>
-uniform float time, R; uniform vec2 hits[4]; varying vec2 vP;
-void main() {
-  float r = length(vP), w = 0.0, f = 0.0;
-  for (int i = 0; i < 4; i++) { float d = length(vP - hits[i]); w += sin(d * 12.0 - time * 5.0) * exp(-d * 1.4); f += exp(-d * d * 30.0); }
-  float s = sin(vP.x * 2.3 + time * 0.9 + 1.5 * sin(vP.y * 1.7 + time * 0.5)) + sin(vP.y * 2.9 - time * 0.7 + 1.5 * sin(vP.x * 2.1 - time * 0.4)), band = 0.6 * w + 0.25 * s;
-  vec3 c = mix(vec3(0.09, 0.40, 0.48), vec3(0.30, 0.70, 0.68), 0.25 + 0.55 * smoothstep(0.0, R, r) + 0.06 * s);
-  c += vec3(0.08, 0.13, 0.11) * smoothstep(0.3, 0.45, band); // lighter bands, drawn rather than shaded
-  c = mix(c, vec3(0.93, 0.98, 0.97), clamp(0.75 * smoothstep(0.8, 0.95, band) + 0.8 * f + 0.55 * smoothstep(R - 0.15, R, r), 0.0, 1.0));
-  gl_FragColor = vec4(c, 1.0);
-#include <fog_fragment>
-}` });
-  const mesh = new THREE.Mesh(new THREE.CircleGeometry(r, 40).rotateX(-Math.PI / 2).translate(0, y, 0), m);
-  mesh.receiveShadow = true;
-  return mesh;
-};
-const streamTexture = canvasTexture(64, 32, (g, w, h) => { // pale water, white dashes along the fall
-  g.fillStyle = "#9EDCD6";
-  g.fillRect(0, 0, w, h);
-  for (let k = 0; k < 26; k++) { g.fillStyle = hash(k, 61) < 0.6 ? "#F4FCFA" : "#5FC2C0"; g.fillRect(hash(k, 62) * w, hash(k, 63) * h, 6 + hash(k, 64) * 18, 2 + hash(k, 65) * 3); }
-});
-export const fountain = (scene, { solids, stones, props }) => {
-  const time = { value: 0 }, ring = (n, turn, f) => Array.from({ length: n }, (_, k) => f(((k + turn) / n) * Math.PI * 2, k)); // turn, in steps: the courses stagger
-  ticks.push((dt) => (time.value += dt));
-  // the stones: the plinth step, two courses of the basin's wall, the coping on top, each a little rough, each its own shade
-  for (const [n, r, turn, y, h, d, colour, seed] of [[24, 5.25, 0, 0, 0.16, 0.8, "#CFC8BA", 50], [20, 4.4, 0, 0.15, 0.24, 0.86, PINK, 51], [20, 4.4, 0.5, 0.39, 0.24, 0.86, shade(PINK, -0.06), 52], [20, 4.4, 0.25, 0.62, 0.2, 1.08, "#F2B8B0", 53]]) { // shortcut: shades rather than a painted texture; stone textures on these if the shades read too plain
-    ring(n, turn, (a, k) => stones.push([place(Math.cos(a) * r, y + h / 2, Math.sin(a) * r, (2 * Math.PI * r) / n + 0.06, h, d * (0.96 + hash(k, seed) * 0.08), -a - Math.PI / 2 + (hash(seed, k) - 0.5) * 0.05), shade(colour, (hash(k, seed + 7) - 0.5) * 0.26)]));
+// the god's bed, where the fountain was (09/12): an uneven step of pale stones round a low mossy cushion, tufts and flowers pushed up through it; the god Tohu-Bohu
+// (monstres.js dieu) lies on it, built by vignette.js. His bulk stands in solids, so one climbs onto his back; the step too
+export const DIEU_TAILLE = 1.35; // the god's scale in the town: at 1 he looked small among the houses (09/12); the stalls stand 13.4 m out
+export const dais = (scene, { solids, stones, props }) => {
+  const T = DIEU_TAILLE, n = 44, edge = (a) => T * (6.3 + 0.22 * Math.sin(3 * a + 1.1) + 0.12 * Math.sin(5 * a + 0.4)); // nothing round by the rule: the rim wanders
+  for (let k = 0; k < n; k++) {
+    const a = ((k + hash(k, 50) * 0.3) / n) * Math.PI * 2, r = edge(a), h = 0.16 + hash(k, 51) * 0.08;
+    stones.push([place(Math.cos(a) * r, h / 2, Math.sin(a) * r, (2 * Math.PI * r) / n + 0.08, h, 0.8 + hash(k, 52) * 0.25, -a - Math.PI / 2 + (hash(52, k) - 0.5) * 0.12), shade("#CFC8BA", (hash(k, 53) - 0.5) * 0.26)]);
   }
-  // the column and the bowl, its edge scalloped in eight, a violet ring and finial; the bowl's profile runs out under it, round its lip, back in over its floor, so every face looks out
-  const bowl = lathe([[0.22, 2.25], [0.6, 2.36], [1.2, 2.55], [1.6, 2.72], [1.8, 2.86], [1.74, 2.95], [1.56, 2.93], [1.3, 2.83], [0.2, 2.76]], 24), b = bowl.attributes.position;
-  for (let k = 0; k < b.count; k++) { const x = b.getX(k), z = b.getZ(k), r = Math.hypot(x, z), s = r > 1.5 ? 1 + 0.06 * Math.cos(8 * Math.atan2(z, x)) : 1; b.setX(k, x * s); b.setZ(k, z * s); }
-  bowl.computeVertexNormals();
-  for (const [geometry, material] of [
-    [lathe([[0.78, 0.15], [0.78, 0.3], [0.58, 0.42], [0.5, 0.58], [0.36, 0.74], [0.3, 1.3], [0.33, 1.95], [0.42, 2.08], [0.3, 2.2], [0.26, 2.4]], 12), paint("#CFC8BA")],
-    [C(0.37, 0.37, 0.12, 12).translate(0, 1.32, 0), paint(VIOLET)],
-    [bowl, paint(PINK)],
-    [lathe([[0.3, 2.7], [0.22, 2.9], [0.11, 3.3], [0.18, 3.38], [0.12, 3.45]], 10), paint(VIOLET)],
-    [ball(0.2, 1).translate(0, 3.6, 0), paint(VIOLET)],
-  ]) { const m = new THREE.Mesh(geometry, material); m.castShadow = m.receiveShadow = true; scene.add(m); }
-  // the water: the basin's and the bowl's, the four streams falling from the bowl's scallops into the basin, rings where they land
-  const spouts = ring(4, 0.25, (a) => a), land = spouts.map((a) => [Math.cos(a) * 2.7, Math.sin(a) * 2.7]);
-  for (const o of [pool(4.0, 0.5, land, time), pool(1.5, 2.87, ring(4, 0, (a) => [Math.cos(a) * 0.35, Math.sin(a) * 0.35]), time)]) { o.userData.cat = "eau"; scene.add(o); }
-  const fall = paint(0xffffff, { map: flowing(streamTexture, -1.6, 0), transparent: true, opacity: 0.85, roughness: 0.2, flatShading: false });
-  for (const a of spouts) {
-    const at = (r, y) => new THREE.Vector3(Math.cos(a) * r, y, Math.sin(a) * r);
-    scene.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.QuadraticBezierCurve3(at(1.72, 2.86), at(2.3, 2.97), at(2.7, 0.5)), 14, 0.07, 6), fall));
-  }
-  // tiny water lilies drifting slowly round the column, a few in flower
-  const pad = new THREE.CircleGeometry(1, 10, 0.4, Math.PI * 2 - 0.4).rotateX(-Math.PI / 2), lilies = new THREE.Group(), pads = [[], []], flowers = [];
-  for (let k = 0; k < 18; k++) {
-    const a = hash(k, 70) * Math.PI * 2, r = 1.2 + hash(k, 71) * 2.4, s = 0.1 + hash(k, 72) * 0.16, x = Math.cos(a) * r, z = Math.sin(a) * r;
-    pads[k % 2].push(pad.clone().scale(s, 1, s).rotateY(hash(k, 73) * 6.3).translate(x, 0.52, z));
-    if (hash(k, 74) < 0.35) flowers.push(...[0, 1, 2, 3, 4].map((p) => C(0.0, 0.05, 0.09, 3).rotateZ(0.6).translate(0.045, 0, 0).rotateY(p * 1.26).translate(x, 0.56, z)), ball(0.03).translate(x, 0.585, z));
-  }
-  for (const [list, colour] of [[pads[0], "#4E7A2E"], [pads[1], "#6E9A3A"], [flowers, "#F6C8D8"]]) lilies.add(new THREE.Mesh(mergeGeometries(list.map(solid)), paint(colour, { side: THREE.DoubleSide })));
-  lilies.userData.moves = true; // batch(): it turns
-  ticks.push((dt) => (lilies.rotation.y += dt * 0.03));
-  scene.add(lilies);
-  // ivy spilling over the rims: strands down the basin's outside, tufts along its coping, a few down into the water and off the bowl's lip
-  const leaf = (x, y, z, k, ry) => props.push([hash(k, 80) < 0.5 ? "ivy" : "ivy2", x, y, z, 0.7 + 0.5 * hash(k, 81), ry]);
-  for (const [n, r0, top, low, seed] of [[10, 4.96, 0.8, 0.1, 90], [6, 3.86, 0.78, 0.5, 91], [4, 1.84, 2.92, 2.45, 92]]) {
-    for (let s = 0; s < n; s++) {
-      const a0 = hash(s, seed) * Math.PI * 2, long = low + (top - low) * hash(s, seed + 1) * 0.4;
-      for (let y = top, k = 0; y > long; y -= 0.09, k++) for (let e = 0; e < 3; e++) { const a = a0 + ((hash(k * 3 + e, s + seed) - 0.5) * 0.8 * (1 - (0.6 * (top - y)) / (top - low))) / r0; leaf(Math.cos(a) * r0, y + (hash(e, k + s) - 0.5) * 0.06, Math.sin(a) * r0, k * 3 + e + s * 31, Math.PI / 2 - a + (hash(s + e, k + seed) - 0.5) * 0.7); }
-      if (r0 > 4) for (let k = 0; k < 10; k++) { const a = a0 + ((hash(k, s + seed + 2) - 0.5) * 2.2) / r0, r = 4.5 + hash(k, s + seed + 3) * 0.42; leaf(Math.cos(a) * r, 0.84, Math.sin(a) * r, k + s * 17 + 5, Math.PI / 2 - a + (hash(k, s) - 0.5) * 1.2); }
-    }
-  }
-  for (const [n, r, y] of [[24, 5.25, 0.16], [16, 4.4, 0.82]]) ring(n, 0, (a) => solids.push({ x0: Math.cos(a) * r - 0.55, z0: Math.sin(a) * r - 0.55, x1: Math.cos(a) * r + 0.55, z1: Math.sin(a) * r + 0.55, y })); // shortcut: the round plinth and rim as squares, enough to walk on
-  solids.push({ x0: -0.5, z0: -0.5, x1: 0.5, z1: 0.5, y: 3.75 });
+  const bed = new THREE.CircleGeometry(1, 40).rotateX(-Math.PI / 2), q = bed.attributes.position;
+  for (let k = 0; k < q.count; k++) { const x = q.getX(k), z = q.getZ(k), r = Math.hypot(x, z), a = Math.atan2(z, x), R = edge(a) - 0.4; q.setXYZ(k, x * R, 0.1 + 0.16 * (1 - r * r) + 0.03 * Math.sin(7 * a), z * R); }
+  bed.computeVertexNormals();
+  const m = new THREE.Mesh(bed, paint("#7E9A52", { flatShading: false })); m.receiveShadow = true; scene.add(m);
+  for (let k = 0; k < 26; k++) { const a = hash(k, 54) * Math.PI * 2, r = T * (3.2 + hash(k, 55) * 2.4); props.push([hash(k, 56) < 0.6 ? "tuft" : "flowers", Math.cos(a) * r, 0.18, Math.sin(a) * r, 0.7 + 0.5 * hash(k, 57), hash(k, 58) * 6.28]); }
+  for (let k = 0; k < 32; k++) { const a = (k / 32) * Math.PI * 2, r = edge(a); solids.push({ x0: Math.cos(a) * r - 0.5, z0: Math.sin(a) * r - 0.5, x1: Math.cos(a) * r + 0.5, z1: Math.sin(a) * r + 0.5, y: 0.2 }); } // shortcut: the step as squares, enough to walk on
+  solids.push({ x0: -2.3 * T, z0: -2.6 * T, x1: 2.3 * T, z1: 3.8 * T, y: 3.4 * T }, { x0: -1.7 * T, z0: -5.3 * T, x1: 1.7 * T, z1: -2.6 * T, y: 3.6 * T }); // the god's body and head at rest (monstres.js dieu, facing −z)
 };
 
 // the blocks' unit rounded box stretched by its instance: in the vertex shader, its flat middle (|p| < 0.25) takes the length and the rounded quarter at each end keeps 8 cm, so a long cornice and a thin stair cap round alike (the shadows keep sharp corners, a few cm)

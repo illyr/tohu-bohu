@@ -18,7 +18,7 @@ import { montagne } from "./montagne.js";
 import { campagne } from "./campagne.js";
 import * as vx from "./voxelfx.js";
 import { SPECIES, build, pose as stand } from "./especes.js";
-import { MONSTERS, monstresPrets } from "./monstres.js";
+import { MONSTERS, dieu as faireDieu, monstresPrets } from "./monstres.js";
 import { portrait } from "./portraits.js";
 import { heros, deathClock, smooth01 } from "./heros.js";
 import { deathT, EDUR, MORT, HIT } from "../poc/corps.js";
@@ -152,6 +152,7 @@ if (TOWN) {
     const x = (x0 + x1) / 2, z = (z0 + z1) / 2;
     for (const c of g.children) { c.position.x -= x; c.position.z -= z; } // turns round its own middle as it falls
     g.position.set(x, 0, z); scene.add(g);
+    g.traverse((o) => { o.name ||= "pont-faible"; }); // the Rust port finds it by name in the world it exports
     T.weak = { g, cells: on, x, z };
   }
 }
@@ -804,7 +805,7 @@ if (C?.waves) kit.ticks.push((dt) => {
   const p = !flight && !me.fly && C.waves(me.x, me.z);
   if (p && can(me.x + p[0] * dt, me.z + p[1] * dt, me.y)) { me.x += p[0] * dt; me.z += p[1] * dt; me.y = groundAt(me.x, me.z, me.y); surf.pushed += Math.hypot(p[0], p[1]) * dt; }
 });
-window.hazards = { icicles, gust, surf };
+window.hazards = { icicles, gust, surf, waves: C?.waves }; // waves: its spots and meshes, for the Rust exporter
 // ---- the map's danger zones (user 02/12: « ok on les fait »): the host calls one every RISQUE.every s, never the same twice running, told RISQUE.warn s ahead to all (event Z).
 // Each machine plays the same show from that word and a seed, and deals it to the bodies it owns (its walker; the host its bots), as the monster does; a territory's own know its
 // dangers and are spared, as under the icicles. shortcut: the bots don't flee a warning, nor go round a flood, they learn by dying
@@ -849,13 +850,16 @@ const frappe = (p, x, z, dmg, v, stun, dx = p.x - x, dz = p.z - z) => { Object.a
 let riskT = RISQUE.first, riskLast = -1;
 const spared = (b, e) => !!b.card && HOMES[b.card.home]?.[0] === e.zone;
 const mine = () => alive().filter((p) => !p.b.net); // the bodies this machine deals to
+const HUMEUR = { "Éboulement": ["roule", "se roule par terre"], "Avalanche": ["gratte", "se gratte le bonnet"], "Crue de lave": ["rote", "rote"], "Crue du fleuve": ["eternue", "éternue"], "Pont qui s'effondre": ["tape", "tape du poing"] };
 const lanceRisque = (i, s) => {
   const e = ZR[i];
   if (!e || !e.zone || ({ desert: D, froid: F, montagne: M, campagne: C, centre: T })[e.zone] === undefined) return;
   if (risks.some((r) => r.i === i)) return;
   const where = ZONE[e.zone] ? `${ZONE[e.zone][0].toUpperCase()}${ZONE[e.zone].slice(1)}` : "";
   const HINT = ["des rochers tombent au pied des falaises : regarde les ombres au sol", "la neige dévale du massif vers le sud", "la lave déborde sur les berges", "le fleuve déborde et entraîne vers la cascade", "le pont du canal tombe à l'eau"];
-  carteMonde("⚠", e.name, `${where} dans ${RISQUE.warn} s : ${HINT[i]}${e.zone === "centre" ? "" : " (ceux de chez eux ne craignent rien)"}`, "#ff9a5a");
+  const [acte, humeur] = HUMEUR[e.name] ?? [];
+  carteMonde("⚠", humeur ? `Tohu-Bohu ${humeur} : ${e.name.toLowerCase()} !` : e.name, `${where} dans ${RISQUE.warn} s : ${HINT[i]}${e.zone === "centre" ? "" : " (ceux de chez eux ne craignent rien)"}`, "#ff9a5a");
+  if (acte) dieu?.joue(acte); // his moods are the dangers (09/12)
   const r = { i, e, s, t: -RISQUE.warn, done: false, hit: new Set(), bits: [] };
   sons.joue("danger");
   if (e.name === "Éboulement") r.rocks = Array.from({ length: RISQUE.rocks * 3 }, (_, k) => { const c = PIEDS[Math.floor(hash(k, s) * PIEDS.length)]; return c && { at: k / 3 + hash(k, s + 1) * 0.3, x: c.x + (hash(k, s + 2) - 0.5) * 1.6, z: c.z + (hash(k, s + 3) - 0.5) * 1.6, y: tops(c), g: BOULDER[k % 3] }; }).filter(Boolean);
@@ -941,7 +945,7 @@ kit.ticks.push((dt) => {
     if (!e.zone || r.done) risks.splice(risks.indexOf(r), 1);
   }
 });
-window.risques = { ZR, risks, LAVE, RIVER, drain, RISK, mine, me: () => ({ ...me, body: !!body, dead: !!body?.dead }) }; // for the tests
+window.risques = { ZR, risks, LAVE, RIVER, drain, RISK, mine, PIEDS, tops, BOULDER, STONE, SNOW, SHADE, PUFF, weak: T?.weak, me: () => ({ ...me, body: !!body, dead: !!body?.dead }) }; // for the tests
 const finRisques = () => { // a fresh game: every zone at rest
   for (const r of risks) { r.rocks?.forEach((k) => { k.m?.removeFromParent(); k.shade?.removeFromParent(); }); r.puffs?.forEach((q) => q.m.removeFromParent()); }
   risks.length = 0; riskT = RISQUE.first; riskLast = -1;
@@ -1429,18 +1433,18 @@ kit.ticks.push(vol = (dt) => {
     if (r.cut > 15) { r.cut = 0; r.g.position.y = 0; r.g.visible = true; r.solids.forEach((s) => (s.y = r.deck)); }
   }
 });
-Object.assign(window, { ropes, shots, fire, hurt, volley, wound, blocked, limbsOf, plunge, target, throws, ticks: kit.ticks }); // ticks: a check flies its shots at once, frame by frame
+Object.assign(window, { ropes, shots, fire, hurt, volley, wound, blocked, sturdy, limbsOf, plunge, target, throws, vol, DISC, touch, renew, reachOf, ticks: kit.ticks }); // vol, DISC, touch, renew, reachOf: the Rust exporters (rust/tohu/outils/exporter-tirs.mjs, exporter-coups.mjs) // ticks: a check flies its shots at once, frame by frame
 Object.defineProperty(window, "body", { get: () => body }); // the walker's own, for the checks
 filed(N_FX, "fx");
 await vers("vie");
 const N_LIFE = scene.children.length;
 // ---- life in the town: rats wander the paving, stop to sniff, and run off from a walker within 4 m or a cat within 3 m; cats stroll, sit or lie down a while looking round, and chase a rat within 6 m (4 s at most, then rest);
-// both never into the canal or the fountain, a house, onto a bridge or steps, nor through anything standing. Magpies hop and peck, take off from a walker within 5 m, a cat within 3 m or of themselves, wheel over the roofs and settle
+// both never into the canal or the god's bed, a house, onto a bridge or steps, nor through anything standing. Magpies hop and peck, take off from a walker within 5 m, a cat within 3 m or of themselves, wheel over the roofs and settle
 // elsewhere: the paving, a roof, a lamp. Two flocks of pigeons peck, one round the square, one in the streets, all up at once when one is scared, circles it and comes down together. Butterflies flutter over the flower beds.
 // In the territories, each beast on its own terrace: scorpions in the desert, facing a walker within 3.5 m claws open and sting up, vultures circling high over it; stoats bounding over the cold's snow, rearing to look round,
 // a colony of penguins that fly round its frozen lake; marmots in the mountain, up on their hind legs on the watch, golden eagles wheeling high; squirrels in the countryside's woods, moles popping out of their hills, robins flitting about
 const land = (x, z, zone, y) => { const c = cellAt(x, z); return c?.zone === zone && walkable(c) && !WADE.has(c.type) && !["bridge", "stairs", "passage"].includes(c.type) && x > X0 + 2 && x < X1 - 2 && z > Z0 + 2 && z < Z1 - 2 && Math.abs(floor(x, z) - y) < 0.5 && !under(x, z).some((b) => b.y > y + 0.1) && !(sturdy.get(bin(x, z)) ?? []).some(([px, , pz, r]) => (px - x) ** 2 + (pz - z) ** 2 < (r * 0.6 + 0.2) ** 2); }; // on its terrace, out of the water, off the steps and anything standing, round the trunks and rocks
-const paving = (x, z) => x * x + z * z > 36 && land(x, z, "centre", 0); // out of the fountain's basin too, 6 m round the middle
+const paving = (x, z) => x * x + z * z > 81 && land(x, z, "centre", 0); // off the god's bed too, 9 m round the middle
 const on = (zone, types) => (c) => types.includes(c.type) && land(c.x, c.z, zone, floor(c.x, c.z));
 const spots = (n, gap, salt, keep = (c) => ["pave", "market"].includes(c.type) && paving(c.x, c.z), zone = "centre") => (built[zone] ? cells.filter((c) => c.zone === zone && keep(c)).sort((p, q) => hash(p.i, p.j + salt) - hash(q.i, q.j + salt))
   .reduce((list, c) => (list.length < n && !list.some((r) => Math.hypot(r.x - c.x, r.z - c.z) < gap) && !pads.some((p) => Math.hypot(p.x - c.x, p.z - c.z) < 4) ? [...list, c] : list), []) : []);
@@ -1729,8 +1733,8 @@ const route = (b, x, z) => {
   return path;
 };
 for (const b of folk) { b.acted = Math.random() * 8; b.gy = floor(b.x, b.z); b.ok = (x, z) => !deep(x, z) && can(x, z, b.gy, { x: b.x, z: b.z, height: b.height }); }
-const poste = (studio) => { for (const b of folk) { const q = studio ? b.post : b.fontaine; if (b.dead) continue; Object.assign(b, { x: q.x, z: q.z, gy: floor(q.x, q.z), h: 0 }); b.g.position.set(q.x, b.gy, q.z); b.g.rotation.y = 0; } }; // the dummies to their row in the studio, or before the fountain (the perf scenes, measured there since 01/12)
-if (DEBUG) { folk.forEach((b, k) => { const x = (k - (folk.length - 1) / 2) * 1.3; let z = 11; while (z < 15 && !can(x, z, floor(x, z), { x, z, height: 1.5 })) z++; b.fontaine = { x, z }; b.post = { x: STUDIO.x + x, z: STUDIO.z }; }); poste(true); } // the dummies, 1.3 m apart, facing the walker's start; before the fountain the market stalls hid the ends
+const poste = (studio) => { for (const b of folk) { const q = studio ? b.post : b.dieu; if (b.dead) continue; Object.assign(b, { x: q.x, z: q.z, gy: floor(q.x, q.z), h: 0 }); b.g.position.set(q.x, b.gy, q.z); b.g.rotation.y = 0; } }; // the dummies to their row in the studio, or before the fountain (the perf scenes, measured there since 01/12; the god lies there since 09/12)
+if (DEBUG) { folk.forEach((b, k) => { const x = (k - (folk.length - 1) / 2) * 1.3; let z = 11; while (z < 15 && !can(x, z, floor(x, z), { x, z, height: 1.5 })) z++; b.dieu = { x, z }; b.post = { x: STUDIO.x + x, z: STUDIO.z }; }); poste(true); } // the dummies, 1.3 m apart, facing the walker's start; before the god the market stalls hid the ends
 Object.assign(window, { route, cellAt, floor, nodes, struck: (...a) => struck(...a), touch: (...a) => touch(...a), think: (...a) => think(...a), foesOf: (...a) => foesOf(...a), botDo: () => BOT_DO, espion: (f) => (tirEspion = f) }); // for the checks (espion: every blow seen, as the shot test)
 const go = (b, p, state, dt) => { // toward p along its way, found again every 1.5 s; straight at it when there is none
   if (!b.was || Math.hypot(b.x - b.was.x, b.z - b.was.z) > 1) b.was = { x: b.x, z: b.z, t: 0 };
@@ -1802,11 +1806,11 @@ kit.ticks.push((dt) => {
     touchdown(b);
   }
 });
-window.folk = folk;
+window.folk = folk; window.everyone = everyone; // everyone: all 8 even in the room, where folk is emptied till a game (the Rust exporter)
 const small = [folk, rats, cats, magpies, pigeons, flutter, scorpions, stoats, penguins, marmots, squirrels, moles, robins, fishes, darters, bees].flat().map((b) => b.g), NEAR = 60; // the little life, drawn only near the eye: far off it is a few pixels for ten draws each
 const tiny = new Set([flutter, fishes, darters, bees].flat().map((b) => b.g)), NEAR_TINY = 25, gens = new Set(folk.map((b) => b.g)); // gens: the players, never hidden sooner by the light mode // insects and fish: no shadow (under a texel of the sun's map, yet a draw each in its pass) and gone sooner
 for (const g of tiny) g.traverse((m) => { m.castShadow = false; });
-// the beasts' shadows only near (user 02/12): past 30 m a beast's shadow is a few texels of the sun's map, yet a draw per piece in its pass (≈ 100 a frame by the fountain).
+// the beasts' shadows only near (user 02/12): past 30 m a beast's shadow is a few texels of the sun's map, yet a draw per piece in its pass (≈ 100 a frame by the centre).
 // The world's life only (filed "vie"): the heroes keep theirs. ?ombres=0 to compare
 const SHADOW_NEAR = asked.get("ombres") === "0" ? 1e9 : 30;
 const shady = scene.children.filter((o) => o.userData.cat === "vie").map((g) => { const casters = []; g.traverse((m) => m.castShadow && casters.push(m)); return { g, casters, on: true }; }).filter((s) => s.casters.length);
@@ -2184,7 +2188,7 @@ const TEAM = { Froid: [nom("froid", "du"), "#8fd0ff"], Désert: [nom("desert", "
 // the intro and the end's ceremony (cine.js): looks only, over the game's own frame
 let dit321 = true; const COURBE = []; // the 3 2 1 told to accueil.js; the teams' points every 10 s of play, for the recap's curve
 const courbe = (fin) => { if (!ROOM || accueil || compte > 0 || (over && !fin) || (!fin && clock - t0 < COURBE.length * 10)) return; const h = [...new Set([...points.keys()].map((c) => c.home))]; COURBE.push([r2((clock - t0) / 60), Object.fromEntries(h.map((x) => [x, team({ home: x })]))]); };
-const film = cine({ camera, scene, floor, held, TEAM, gens: () => [...(body ? [body] : []), ...folk.filter((b) => b.g.parent)], moi: () => body, oeil: () => ({ x: me.x, y: me.eye, z: me.z, yaw: me.yaw, pitch: me.pitch }),
+const film = cine({ camera, scene, floor, held, TEAM, dieu: () => dieu, gens: () => [...(body ? [body] : []), ...folk.filter((b) => b.g.parent)], moi: () => body, oeil: () => ({ x: me.x, y: me.eye, z: me.z, yaw: me.yaw, pitch: me.pitch }),
   but: () => (MODE === "temps" ? `Au temps : ${Math.round(DUREE / 60)} min, l'équipe en tête gagne` : `La première équipe à ${GOAL} points gagne`), meule: () => kit.pouvoir.meule(), compte: () => compte, repeindre: (f, r) => kit.repeindre(solVille, f, 0, 0, r),
   entier: () => { for (const b of folk) if (b.dead) { b.dead = { t: 99, how: "" }; mourn(b, 0); } if (body?.dead) embody(idx(body.card) + 1); } }); // the ceremony: everyone whole and up
 kit.ticks.push(() => { film.tick(); if (film.on()) sky.position.copy(camera.position); courbe(false); }); // the film moved the camera after the frame: the sky must follow, or its far side is clipped (black dome)
@@ -2228,7 +2232,7 @@ const finir = (card) => { // the game won by card's team: at GOAL, when the cloc
   over = true; prolong = false;
   sons.joue(card.home === body?.card.home ? "victoire" : "defaite");
   announce(card.home === body?.card.home ? "Ton équipe gagne la partie !" : `L'équipe ${TEAM[card.home][0]} gagne la partie !`, `${team(card)} points${ROOM ? "" : " · nouvelle partie dans 10 s"}`, card.hue);
-  if (ROOM) { courbe(true); const R = etatPartie(card); return void film.fete(card, () => { // from the room: the slow motion and the fountain's ceremony (cine.js), the recap over the world (accueil.js), then back to the room
+  if (ROOM) { courbe(true); const R = etatPartie(card); return void film.fete(card, () => { // from the room: the slow motion and the god's ceremony (cine.js), the recap over the world (accueil.js), then back to the room
     dispatchEvent(new CustomEvent("tohu-fin", { detail: R }));
     for (const b of everyone) if (b !== body) b.g.removeFromParent(); // the game is over (user 02/12: « en fond les bots continuent de jouer »): the bots and the others leave the world behind the recap
     folk.length = 0; souls.length = 0; finRisques();
@@ -3155,7 +3159,7 @@ kit.ticks.push((dt) => {
 });
 // ---- the territories taken: a rune ring at each region's monument. Alone in it 10 s, a player takes the region (others in it with it: contested, the taking waits; left empty, it fades),
 // keeps it until another takes it, fights there as at home (turf), scores +1 at the taking and +1 a minute held.
-// The orb: it shows at the fountain 45 s in, then 120 s after each use; who takes it carries it over the head (dropped where the carrier falls); brought into a ring of one's own, it wakes
+// The orb, the god's marble: it rolls out by him 45 s in, then 120 s after each use; who takes it carries it over the head (dropped where the carrier falls); brought into a ring of one's own, it wakes
 // that region's monster, which strikes the region holding most of the carrier's foes for 3 s after a 5 s warning: 25 a half second, its own kind of harm, kills scored to the carrier
 const CAP = 10, HOLD = 60, RING_R = 4, ORB = { first: 45, again: 120 }, NEUTRAL = "#e8e0f0", FURY = { warn: 5, strike: 3, every: 0.5, damage: 16 };
 const ZONE = Object.fromEntries(Object.keys(REGIONS).map((z) => [z, nom(z, "le")])), MIDDLE = { froid: [0, -119], desert: [120, 0], montagne: [-120, 0], campagne: [0, 119], centre: [0, 0] };
@@ -3247,13 +3251,13 @@ const orb = { state: "wait", t: ORB.first, x: 0, z: 0, y: 0, by: null, u: 0 };
 const spawn = (at = place()) => {
   Object.assign(orb, { state: "free", ...at, y: floor(at.x, at.z), by: null });
   sons.joue("orbe");
-  carteMonde(ORB_ICO, "L'orbe est apparue !", "À la fontaine : porte-la dans un anneau à toi pour réveiller un monstre", "#b98aff");
+  carteMonde(ORB_ICO, "Tohu-Bohu a perdu sa bille !", "L'orbe roule près de lui : porte-la dans un anneau à toi pour réveiller un de ses monstres", "#b98aff");
 };
 const prend = (b) => { Object.assign(orb, { state: "held", by: b }); sons.joue("orbe.prise", oreille(b)); spark(orb.x, orb.y + 1, orb.z, 0xc49aff, 30, 4); if (b === body) announce("Tu portes l'orbe !", RINGS.some((m) => m.owner?.home === body.card.home) ? "Va dans un anneau à toi" : "Prends d'abord un monument", "#d8b4ff"); else announce(`${b.card.nick} a pris l'orbe !`, "", "#d8b4ff"); };
-const place = () => { // round the fountain, on open paving
-  return [6.5, 7, 6].flatMap((r) => [0, 1, 2, 3, 4, 5, 6, 7].sort(() => Math.random() - 0.5).map((k) => ({ x: Math.sin((k * Math.PI) / 4) * r, z: Math.cos((k * Math.PI) / 4) * r }))).find((p) => can(p.x, p.z, floor(p.x, p.z), { ...p, height: 1.5 })) ?? { x: 0, z: 12 };
+const place = () => { // round the god, off his bed, on open paving
+  return [10, 10.6, 11.2].flatMap((r) => [0, 1, 2, 3, 4, 5, 6, 7].sort(() => Math.random() - 0.5).map((k) => ({ x: Math.sin((k * Math.PI) / 4) * r, z: Math.cos((k * Math.PI) / 4) * r }))).find((p) => can(p.x, p.z, floor(p.x, p.z), { ...p, height: 1.5 })) ?? { x: 0, z: 12 };
 };
-const loose = (x, z) => { if (deep(x, z) || !cellAt(x, z)) return Object.assign(orb, { state: "wait", t: 8, by: null }); Object.assign(orb, { state: "free", x, z, y: floor(x, z), by: null }); }; // lost in lava or the void: back at the fountain soon
+const loose = (x, z) => { if (deep(x, z) || !cellAt(x, z)) return Object.assign(orb, { state: "wait", t: 8, by: null }); Object.assign(orb, { state: "free", x, z, y: floor(x, z), by: null }); }; // lost in lava or the void: back by the god soon
 // the monsters, one a ring's region: the heavy ones asleep on the ground near the monument, the flyers circling high over it
 const road = (x, z) => ["path", "stairs", "bridge", "passage"].includes(cellAt(x, z)?.type);
 const lair = (m, foot) => { let best = null, top = -1; for (const r of [8, 12, 16, 20].map((d) => foot + d)) for (let a = 0; a < 6.28; a += 0.3) { const x = m.x + Math.sin(a) * r, z = m.z + Math.cos(a) * r, y = floor(x, z); if (!can(x, z, y, { x, z, height: 1.5 }) || Math.abs(y - m.y) > 1 || Math.hypot(x - m.home[0], z - m.home[1]) < foot + 12 || road(x, z)) continue; let ok = 0; for (let b = 0; b < 6.28; b += 0.5) for (let s = 2; s <= foot; s += 2) { const px = x + Math.cos(b) * s, pz = z + Math.sin(b) * s; if (can(px, pz, y, { x: px, z: pz, height: 1.5 }) && Math.abs(groundAt(px, pz, y) - y) < 0.8) ok += road(px, pz) ? -3 : 1; } if (ok > top) { top = ok; best = { x, z, y }; } } return best ?? { x: m.x + foot + 12, z: m.z, y: m.y }; }; // the most open ground just past the ring, as wide as the beast, on the ring's own level, clear of the monument and off the roads: an invincible beast with no collision lying on a path would be walked through
@@ -3266,6 +3270,17 @@ const beasts = new Map(RINGS.map((m) => { // shortcut: a monster has no collisio
   mon.g.userData.cat = "monstres";
   return [m, Object.assign(mon, { m, lair: at, k: 0, u: Math.random() * 9, a: Math.random() * 6.28 })];
 }));
+// the god Tohu-Bohu lying on his bed at the centre, facing the Grelotte (−z), where the fountain was (09/12): bored, he breathes and blinks; his moods are the danger zones (lanceRisque)
+const dieu = built.centre ? faireDieu() : null, BRUIT_DIEU = { baille: "dieu.baille", rit: "dieu.rit", rote: "dieu.rote", eternue: "dieu.eternue", applaudit: "dieu.claque", tape: "dieu.tape", roule: "dieu.roule" };
+if (dieu) {
+  dieu.g.position.set(0, 0.14, 0); dieu.g.scale.setScalar(kit.DIEU_TAILLE); dieu.g.userData.cat = "monstres"; scene.add(dieu.g);
+  dieu.quand = (a) => { // a god is heard all over the world: placed near him, else flat and softer (his moods strike far from him)
+    const k = BRUIT_DIEU[a]; if (!k) return;
+    if (Math.hypot(camera.position.x, camera.position.z) < 40) sons.joue(k, { x: 0, y: 2, z: 0 }, { ref: 14 }); else sons.joue(k, null, { vol: 0.45 });
+  };
+  kit.ticks.push((dt) => dieu.tick(dt));
+  window.dieu = dieu;
+}
 await monstresPrets(); // their bakes ran on the other cores (lisse.bakeAsync)
 let fury = null; // the monster awake: { mon, zone, by (the carrier), t (from −5: the warning), next }
 const wake = (m, c, at) => { // at: the zone the host chose
@@ -3801,7 +3816,7 @@ export const versAccueil = () => {
   embody(0);
 };
 let tour = 0.6;
-const survol = (dt) => { tour += dt * 0.035; const x = Math.sin(tour) * 62, z = Math.cos(tour) * 62; view(x, z, (Math.atan2(x, z) * 180) / Math.PI, -16, 34); }; // the room's backdrop: round the fountain, high, looking in
+const survol = (dt) => { tour += dt * 0.035; const x = Math.sin(tour) * 62, z = Math.cos(tour) * 62; view(x, z, (Math.atan2(x, z) * 180) / Math.PI, -16, 34); }; // the room's backdrop: round the god, high, looking in
 for (const t of ["keydown", "mousedown"]) addEventListener(t, (e) => { if (e.target instanceof HTMLInputElement && e.target.type !== "range" && t === "keydown" && e.code !== "Escape") return void e.stopImmediatePropagation(); if (film.on() && !e.repeat && (e.code === "Space" || e.code === "Enter")) passer(); if ((accueil || compte > 0 || film.on()) && !["Escape", "KeyH", "KeyP", "KeyN"].includes(e.code)) e.stopImmediatePropagation(); }, true); // typing a first name: the letters stay in the field // no play in the room nor before « Go » (capture: before every game key); Échap, H (the help), P (the perf panel) and N (the volumes) still work
 if (DEBUG) { // the debug menu (user 01/12), while the mouse is free: play any species, take any species' blow on the limb chosen (from straight ahead), heal, set the dummies up again
   const LIMBS = ["Tête", "Torse", "Bras droit", "Bras gauche", "Jambe droite", "Jambe gauche"]; // body.limbs' order
@@ -3826,7 +3841,7 @@ body.cine #debug, body.cine #bancs, body.cine .banc, body.cine .banc-grand, body
 <h4>Subir un monstre</h4><div class="row">${MONS.map((m, j) => `<button data-mon="${j}">${m.name.replace(/^l[ea] /, "")}</button>`).join("")}</div>
 <h4>Subir l'action (E) de</h4><div class="row">${SPECIES.map((f, k) => `<button data-act="${k}" style="--hue:${f.card.hue}"><img src="${faceUrl(f.card)}">${f.card.nick}</button>`).join("")}</div>
 <h4>Subir l'arme secondaire (R) de</h4><div class="row">${SPECIES.map((f, k) => [f, k]).filter(([f]) => ARME2[f.card.name]).map(([f, k]) => `<button data-r="${k}" style="--hue:${f.card.hue}"><img src="${faceUrl(f.card)}">${ARME2[f.card.name].nom}</button>`).join("")}</div>
-<h4>Cinématique</h4><div class="row"><button data-cine="long" title="La 1re partie de la soirée : cartons, vœux des 4 équipes, titre, plongée (Espace passe)">Intro longue</button><button data-cine="court" title="Les parties suivantes : le titre et la plongée">Intro courte</button>${Object.entries(TEAM).map(([h, [n, hue]]) => `<button data-fete="${h}" style="--hue:${hue}" title="La cérémonie de fin, l'équipe ${n} gagne (Espace passe)">Fin : ${n.replace(/^du /, "le ").replace(/^de la /, "la ").replace(/^de l'/, "l'").replace(/^des /, "les ")}</button>`).join("")}</div>
+<h4>Cinématique</h4><div class="row"><button data-cine="court" title="Le titre et la plongée (Espace passe)">Intro</button>${Object.entries(TEAM).map(([h, [n, hue]]) => `<button data-fete="${h}" style="--hue:${hue}" title="La cérémonie de fin, l'équipe ${n} gagne (Espace passe)">Fin : ${n.replace(/^du /, "le ").replace(/^de la /, "la ").replace(/^de l'/, "l'").replace(/^des /, "les ")}</button>`).join("")}</div>
 <h4>Remettre</h4><div class="row"><button data-heal>Me soigner</button><button data-reset>Relever les mannequins</button></div>`;
   document.body.append(el);
   document.head.append(Object.assign(document.createElement("style"), { textContent: NIVEAUX_CSS })); el.append(niveauBoutons(niveauLu(asked), (k) => { Object.assign(BOT, NIVEAUX[k]); niveauGarde(k); })); // the bots' level (in a room the host chose it for all)
@@ -3869,7 +3884,7 @@ const finDebug = () => { if (!vueDebug) return; poste(true); view(vueDebug.x, vu
 if (DEBUG) kit.ticks.push(() => vueDebug && !film.on() && finDebug()); // the intro over (its compte at 0, or skipped)
 // the perf panel (perf.js, debug only): its audit's scenes, standing where play happens, embodied (the paws in the eye); the fight last, its four dying held mid-death (the world frozen)
 const makePerf = (lite) => perfPanel({ lite, renderer, scene, isBody: (o) => o === body?.g || folk.some((b) => b.g === o) || o.pc !== undefined, scenes: [
-  ["Fontaine (8 mannequins debout)", 0, 16.5, 0], ["Rue du centre", 10, 0, -90], ["Porte de la campagne", 0, 44, 180], ["Campagne", 6, 92, 160],
+  ["Dieu (8 mannequins debout)", 0, 16.5, 0], ["Rue du centre", 10, 0, -90], ["Porte de la campagne", 0, 44, 180], ["Campagne", 6, 92, 160],
 ].map(([name, x, z, yaw]) => ({ name, stage: async () => { if (!body) embody(1); poste(false); view(x, z, yaw, -4); }, leave: async () => poste(true) })).concat({
   name: "Combat (8 héros dont 4 mourants)",
   stage: async () => { if (!body) embody(1); poste(false); view(0, 17.5, 0, -6); folk.forEach((b, k) => { if (k % 2 && !b.dead) { die(b, "shot", { mort: [2, 5, 9, 11][k >> 1] }); b.dead.t = [0.8, 1.4, 2.2, 3.2][k >> 1]; } }); },
@@ -4136,7 +4151,7 @@ if (DEBUG) bancs({
   reseau: { parties: partiesVues, rapports: rapportsVus, nRapports: () => lus().length, plantages: plantagesVus, nPlantages: () => plantagesLus().then((l) => l.length, () => 0) },
 });
 // the picture fitted to the machine (user 02/12: « lancer un benchmark avant de jouer et adapter la résolution … pour que ça lag pas dans le pire cas », 20 img/s with 8 heroes by
-// the fountain): the worst case staged once, 8 heroes 5 m off, 4 of them dying, the walker's paws in the eye, the world frozen; measured at full and half resolution, a frame's cost
+// the god): the worst case staged once, 8 heroes 5 m off, 4 of them dying, the walker's paws in the eye, the world frozen; measured at full and half resolution, a frame's cost
 // taken as a + b × pixels, the resolution chosen for 60 img/s, down to ×0.6 (user 06/12: « il faut que ça marche dans le pire cas »). Since 06/12 the worst case
 // also holds the costliest R in flight and its own corpse close up (the death cam); a CPU past 3/4 of a frame alone turns the light mode on (LEGER). Measured at every load (user 02/12): a measure
 // kept in the browser outlives the game's changes (nothing tells it the code moved), and ≈ 1 s in the loading costs less than a stale picture

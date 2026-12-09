@@ -1,16 +1,15 @@
 // the stories round a game (user 05/12: « une petite introduction animée racontant une histoire pour expliquer le contexte », « la fin de partie doit être plus léchée … une fin de partie digne »)
-// « Le vœu de la fontaine »: silent-film cards tell the story, the heroes gather round the fountain of Tohubourg and each team says its wish, the title, then the camera swoops down into the walker's eyes during 3 2 1;
+// The god Tohu-Bohu lies at the centre (09/12, where the fountain was): bored, he yawns then claps over the title, the camera swoops down into the walker's eyes during 3 2 1;
+// at the end he laughs, gives the winners the emperor's thumb and rolls over, his fur taking their colour.
 // at the end the world slows down, a card tells what the wish did to the world (snow, embers, cheese, carrots and flies), the winners speak, the others moan, then the recap.
 // The beasts speak tohubien (user 06/12, voix.md): hand-drawn glyphs in hand-drawn bubbles with a CC0 gibberish voice, never translated; the narrator's cards tell what they want (user 06/12).
 // Everything here is a look: the bodies are only drawn elsewhere (their game state stays put) and the camera is taken after the frame placed it. vignette.js drives it (lancer, step, finir).
 import * as THREE from "three";
 import { sons } from "./sons.js";
-import { nom } from "./carte.js";
-const Nom = (z) => { const s = nom(z, "le"); return s[0].toUpperCase() + s.slice(1); };
 
 const ORDRE = ["Froid", "Désert", "Montagne", "Campagne"];
-const ANGLE = { Froid: Math.PI, Désert: Math.PI / 2, Montagne: -Math.PI / 2, Campagne: 0 }; // each team on its region's side of the fountain (the Grelotte is north, −z)
-const R = 7.5, R_GAGNE = 5.2, R_PERD = 9; // the circle round the fountain; at the end the winners step in
+const ANGLE = { Froid: Math.PI, Désert: Math.PI / 2, Montagne: -Math.PI / 2, Campagne: 0 }; // each team on its region's side of the god (the Grelotte is north, −z)
+const R = 10, R_GAGNE = 9.4, R_PERD = 11.6; // the circle round the god's bed (9 m, kit.dais); at the end the winners step in, the stalls 13.4 m out
 // each species: [its cartoon voice (charabia-N, names in SOURCES), its pitch, the synthetic fallback f0 and wave]; the debug's « Voix des persos » (bench 7) overrides the first two in localStorage tohu-voix
 export const SOURCES = ["goofi", "bum bum", "monstre", "mamie", "téléphone", "cartoon", "tamia", "alien", "charabia grave", "bébé 30", "bébé 4", "bébé 3", "gobelin", "gremlin", "grogne grave", "grogne aiguë", "gêné", "loweush", "croasse", "cartoon pop", "bébé 2"];
 export const VOIX = { Morse: [0, 0.75, 105, "sawtooth"], Manchot: [4, 1.15, 520, "square"], Fennec: [5, 1, 440, "triangle"], Varan: [2, 0.9, 170, "sawtooth"], Bouquetin: [3, 0.8, 240, "sawtooth"], Chouette: [4, 0.75, 330, "sine"], Grenouille: [18, 1, 135, "square"], Lapin: [6, 1.15, 620, "triangle"] };
@@ -20,22 +19,21 @@ export const parler = (n, d, fort) => { const [v, h, f, forme] = voix(n); return
 const PLUME = { Morse: [1, -6, 2.7], Manchot: [1, 5, 2.2], Fennec: [0, 10, 2], Varan: [0, -4, 2.8], Bouquetin: [1, 0, 3], Chouette: [0, 8, 1.8], Grenouille: [0, -10, 2.6], Lapin: [0, 13, 1.9] };
 
 // a line: g glyphs, never translated (user 06/12: « les personnages ne parlent qu'en sigles incompréhensibles sans traduction, le narrateur se charge du contexte »); tirade: the babble's seconds; rouge: red ink, shaking
-const VOEU = { // carton: the narrator's card after the team babbled its wish
-  Froid: { carton: `${Nom("froid")} veut que rien ne change. Et que tout gèle.`, dit: [{ g: 6 }, { g: 2 }], fin: "Le monde gela. Depuis, c'est très calme.", gagne: { g: 5 } },
-  Désert: { carton: `${Nom("desert")} veut réchauffer les cœurs. Et les voisins.`, dit: [{ g: 6 }, { g: 3 }], fin: "Le monde fut grillé à point. La critique salua la cuisson.", gagne: { g: 5 } },
-  Montagne: { carton: `${Nom("montagne")} veut du fromage pour tous. Sur tous.`, dit: [{ g: 7 }, { g: 4 }], fin: "Le monde finit sous le fromage. Une pâte dure, disent les savants.", gagne: { g: 5 } },
-  Campagne: { carton: `${Nom("campagne")} veut plus de nature. Surtout des mouches.`, dit: [{ g: 6 }, { g: 4 }], fin: "Les mouches héritèrent de la Terre. Elles n'ont rien remarqué.", gagne: { g: 4 } },
+const VOEU = { // fin: the narrator's card when this team's wish comes true; gagne: its winner's babble
+  Froid: { fin: "Le monde gela. Depuis, c'est très calme.", gagne: { g: 5 } },
+  Désert: { fin: "Le monde fut grillé à point. La critique salua la cuisson.", gagne: { g: 5 } },
+  Montagne: { fin: "Le monde finit sous le fromage. Une pâte dure, disent les savants.", gagne: { g: 5 } },
+  Campagne: { fin: "Les mouches héritèrent de la Terre. Elles n'ont rien remarqué.", gagne: { g: 4 } },
 };
 const PERD = [{ g: 3 }, { g: 5 }, { g: 30, tirade: 1.8, rouge: true }]; // whoever wished, one line per loser, the swearing last
 const PERD_CARTON = "Les perdants félicitèrent les gagnants. Pendant quatre minutes.";
-const CARTONS = [`${nom("centre")}. Même les fantômes sont partis.`, "Dialogues non traduits. Croyez-nous, c'est mieux."]; // short (user 06/12: « messages du narrateur un peu plus courts »)
-const LENT = 1.8, VOILE = 2.15; // the end: slow motion, then the dark, then the fountain
+const LENT = 1.8, VOILE = 2.15; // the end: slow motion, then the dark, then the god
 const lire = (s) => Math.max(2.6, (0.7 + s.length * 0.036) * 1.1); // a card's seconds, 10 % over a quick reader (user 06/12: « laisse 10 % de plus … humain lent pour lire »)
 
 // ---- the timing of a line, fixed once (the same on every machine: the intro is the game's compte): the glyphs come with the babble, then a beat to look at them
 let nLignes = 0;
 const prepare = (L) => { const v = L.tirade ?? Math.min(1.1, 0.35 + L.g * 0.07); return { ...L, id: nLignes++, voix: v, duree: v + 0.5 }; }; // quick: nobody reads the glyphs (user 06/12: « un peu plus rapide … dialogues plus courts »)
-for (const V of Object.values(VOEU)) { V.dit = V.dit.map(prepare); V.gagne = prepare(V.gagne); }
+for (const V of Object.values(VOEU)) V.gagne = prepare(V.gagne);
 PERD.forEach((L, i) => (PERD[i] = prepare(L)));
 
 // ---- tohubien: 30 signs of 2 or 3 hand strokes (a stem, a crossing, sometimes a hook or a dot), never symmetric; a word always gets the same signs
@@ -88,7 +86,6 @@ const CSS = `
 #cine .carton p { margin: 0; font: 500 30px/1.42 "Shantell Sans", Fredoka, sans-serif; letter-spacing: 0.015em; text-shadow: 0 0 10px #f1e2bf33; animation: cine-scintille 0.16s steps(2) infinite; }
 #cine .carton i { display: block; font: normal 15px/1 Fredoka, sans-serif; color: #c9b386; letter-spacing: 0.6em; margin: 0 0 14px 0.6em; }
 #cine .carton i + p + i { margin: 16px 0 0 0.6em; }
-body.cine-sepia canvas { filter: sepia(0.75) brightness(0.6) contrast(1.08); }
 body.cine canvas { transition: filter 0.5s; }
 #cine .bulle { position: absolute; left: 0; top: 0; }
 #cine .bulle .boite { zoom: var(--k, 1); width: max-content; transform-origin: 50% 100%; animation: cine-pop 0.42s cubic-bezier(0.25, 1.5, 0.5, 1) both; }
@@ -159,7 +156,7 @@ export const cine = (C) => {
   const spot = (h, i, n, r) => { const a = ANGLE[h], o = (i - (n - 1) / 2) * 1.8; return { x: Math.sin(a) * r + Math.cos(a) * o, z: Math.cos(a) * r - Math.sin(a) * o }; };
   const centre = (h, r) => ({ x: Math.sin(ANGLE[h]) * r, z: Math.cos(ANGLE[h]) * r });
   // a team's close-up: from outside the circle, a little to the side, slowly pushing in (t from 0 to about 4.6 over the shot)
-  const gros = (h, r, t, d = 4.4) => { const c = centre(h, r), a = ANGLE[h] + 0.3 - t * 0.05, y = C.floor(c.x, c.z); vue(c.x + Math.sin(a) * (d - t * 0.2), y + 1.55, c.z + Math.cos(a) * (d - t * 0.2), c.x, y + 1.3, c.z); };
+  const gros = (h, r, t, d = 4.4) => { const c = centre(h, r), a = ANGLE[h] + 0.12 - t * 0.02, y = C.floor(c.x, c.z); vue(c.x + Math.sin(a) * (d - t * 0.2), y + 1.55, c.z + Math.cos(a) * (d - t * 0.2), c.x, y + 1.3, c.z); }; // near the axis street: wider, the market's stalls (±5 m, 13.4 m out) stood in the lens
 
   // ---- the bodies on stage: their own rotation kept, given back when the stage ends
   const garde = new Map();
@@ -221,16 +218,15 @@ export const cine = (C) => {
     }
   };
   const parle = (lignes, b, ts) => lignes.some(([x, t0, L]) => x === b && ts >= t0 && ts - t0 < L.voix); // the head bobs while it babbles
-  const carton = (lignes, ts, sepia = false) => { // the narrator: silent-film cards [from, to, text]
+  const carton = (lignes, ts) => { // the narrator: silent-film cards [from, to, text]
     const L = lignes.find((l) => ts >= l[0] && ts < l[1]), s = L?.[2] ?? "";
     if (carte.dataset.t === s) return;
     carte.dataset.t = s; carte.classList.toggle("on", !!s);
-    document.body.classList.toggle("cine-sepia", !!s && sepia);
     if (s) { carte.innerHTML = `<i>✦ ✦ ✦</i><p>${s}</p><i>✦ ✦ ✦</i>`; sons.joue("cine.carton"); }
   };
   const suite = (cs, t = 0.3) => cs.map((s) => { const a = t; t += lire(s) + 0.35; return [a, a + lire(s), s]; }); // cards one after the other
 
-  // ---- the wishes granted: what the fountain throws over the town, by the winning team
+  // ---- the wishes granted: what the god's laugh throws over the town, by the winning team
   const effet = (h) => {
     const objets = [], tics = [], hue = new THREE.Color(C.TEAM[h][1]);
     const nuage = (n, couleur, taille, place, bouge, additif = false) => { // points: place(i, a) puts point i, bouge(a, i, dt) moves it
@@ -242,9 +238,9 @@ export const cine = (C) => {
       tics.push((dt) => { for (let i = 0; i < n; i++) bouge(pos.subarray(i * 3, i * 3 + 3), i, dt); g.attributes.position.needsUpdate = true; });
     };
     const y0 = sol0(), vit = new Float32Array(400 * 3);
-    nuage(400, hue, 0.22, (i, a) => { a[0] = 0; a[1] = y0 - 50; a[2] = 0; vit[i * 3 + 1] = -1 - Math.random() * 3; }, (a, i, dt) => { // the fountain spouts in the winners' colour
+    nuage(400, hue, 0.22, (i, a) => { a[0] = 0; a[1] = y0 - 50; a[2] = 0; vit[i * 3 + 1] = -1 - Math.random() * 3; }, (a, i, dt) => { // a spray in the winners' colour from the god's open mouth, up and over
       const v = vit.subarray(i * 3, i * 3 + 3);
-      if (a[1] < y0 + 0.5) { const s = Math.random() * Math.PI * 2, w = 0.6 + Math.random() * 1.6; a[0] = Math.sin(s) * 0.3; a[1] = y0 + 1.6; a[2] = Math.cos(s) * 0.3; v[0] = Math.sin(s) * w; v[1] = 7 + Math.random() * 5; v[2] = Math.cos(s) * w; }
+      if (a[1] < y0 + 0.5) { const s = Math.random() * Math.PI * 2, w = 0.6 + Math.random() * 1.6; a[0] = Math.sin(s) * 0.3; a[1] = y0 + 5; a[2] = -6.2 + Math.cos(s) * 0.3; v[0] = Math.sin(s) * w; v[1] = 7 + Math.random() * 5; v[2] = Math.cos(s) * w - 2; }
       v[1] -= 9.8 * dt; a[0] += v[0] * dt; a[1] += v[1] * dt; a[2] += v[2] * dt;
     }, true);
     const pluie = (n, fait, haut = 14) => { // things raining over the plaza, landing and staying
@@ -252,7 +248,7 @@ export const cine = (C) => {
       tics.push((dt) => { for (const o of objets) { const p = o.userData.p; if (!p || p.dort || (p.t -= dt) > 0) continue; p.vy -= 9.8 * dt; p.y += p.vy * dt; const g = C.floor(o.position.x, o.position.z) + 0.15; if (p.y < g) { p.y = g; p.vy *= -0.35; if (Math.abs(p.vy) < 1) p.dort = true; } else o.rotateOnAxis(p.w, dt * 6); o.position.y = p.y; } });
     };
     const zone = (a, haut) => { const r = Math.random() * 24, s = Math.random() * Math.PI * 2; a[0] = Math.sin(s) * r; a[1] = y0 + Math.random() * haut; a[2] = Math.cos(s) * r; };
-    const sol = { Froid: "snow", Désert: "sand", Montagne: "grass", Campagne: "meadow" }[h], bord = (x, z) => { const a = Math.atan2(z, x); return 1 + 0.12 * Math.sin(3 * a + 1.3) + 0.07 * Math.sin(7 * a + h.length); }; // the winners' soil spreads from the fountain over the town (user 06/12), an uneven front, the canals kept
+    const sol = { Froid: "snow", Désert: "sand", Montagne: "grass", Campagne: "meadow" }[h], bord = (x, z) => { const a = Math.atan2(z, x); return 1 + 0.12 * Math.sin(3 * a + 1.3) + 0.07 * Math.sin(7 * a + h.length); }; // the winners' soil spreads from the god over the town (user 06/12), an uneven front, the canals kept
     let rs = 0, pas = 0;
     tics.push((dt) => { if (rs > 70 || (pas -= dt) > 0) return; pas = 0.12; rs += 1; C.repeindre?.((x, z, k) => (k !== 5 && Math.hypot(x, z) < rs * bord(x, z) ? sol : null), rs * 1.2 + 1); });
     objets.push({ userData: {}, removeFromParent: () => C.repeindre?.(null) }); // as built again when the stage ends
@@ -267,26 +263,20 @@ export const cine = (C) => {
     return { tick: (dt) => tics.forEach((f) => f(dt)), stop: () => { for (const o of objets) { o.removeFromParent(); o.geometry?.dispose?.(); } $(".chaud").classList.remove("on"); } };
   };
 
-  // ---- the intro: mode "long" (the first game of the evening), "court" (the title only) or none; returns the seconds before « Go » (the game's compte)
+  // ---- the intro: the title over the town, then down into the walker's eyes (mode "court"), or none; returns the seconds before « Go » (the game's compte)
+  // the long one (sepia cards, each team babbling its wish) is gone (user 08/12: « vraiment nulle ça fait old school »); a new story intro waits for the Rust port (lot 4e)
   const intro = (mode) => {
     arret();
     if (!mode) return 3;
     const eq = equipes(), plan = [], moi = C.moi()?.card.home, a0 = ANGLE[moi] ?? 0;
-    if (mode === "long") {
-      const c = suite(CARTONS), d0 = c.at(-1)[1] + 0.4;
-      plan.push({ d: d0, cam: (t) => { const u = t / d0; orbite(a0 + 0.9 + u * 0.7, 26 - u * 11, 24 - u * 10, 1.5); }, carton: c, sepia: true });
-      for (const [h, bs] of eq) {
-        const [L1, L2] = VOEU[h].dit, b2 = bs[1] ?? bs[0], t1 = 0.25, t2 = t1 + L1.duree + 0.1, c = suite([VOEU[h].carton], t2 + L2.duree + 0.2), d = c[0][1] + 0.35; // they babble, then the narrator says what they meant (user 06/12: « ça paraît plus logique après qu'avant »)
-        plan.push({ d, h, cam: (t) => gros(h, R, (t / d) * 4.6), carton: c, sepia: true, dit: [[bs[0], t1, L1], [b2, t2, L2]] });
-      }
-    }
-    plan.push({ d: 2.6, cam: (t) => orbite(a0 + 0.4 + t * 0.12, 12 - t * 0.4, 22 - t * 1.2, 0), titre: true });
+    plan.push({ d: 2.6, cam: (t) => orbite(a0 + 0.4 + t * 0.12, 16 - t * 0.4, 20 - t * 1.2, 2), titre: true });
+    C.dieu()?.joue("baille", "applaudit"); // bored, then the fight begins: he claps
     plan.push({ d: 3, plonge: true });
     film = { kind: "intro", plan, eq, total: plan.reduce((n, s) => n + s.d, 0), k: -1 };
     el.className = "on cadre"; document.body.classList.add("cine");
     return film.total;
   };
-  const scene = (eq, ts, shot, gagne = null) => { // the stage: everyone round the fountain; the team in the shot faces the camera, the speaker hops on its babble
+  const scene = (eq, ts, shot, gagne = null) => { // the stage: everyone round the god; the team in the shot faces the camera, the speaker hops on its babble
     const cam = C.camera.position;
     for (const [h, bs] of eq) bs.forEach((b, i) => {
       const fin = gagne !== null, w = h === gagne, r = fin ? (w ? R_GAGNE : R_PERD) : R, s = spot(h, i, bs.length, r), face = shot?.h === h || w;
@@ -304,7 +294,7 @@ export const cine = (C) => {
       const avant = film.plan[film.k]; film.k = k;
       coupe();
       if (avant?.titre || shot.plonge) { titre.classList.remove("on"); el.classList.remove("cadre"); }
-      if (shot.titre) { titre.innerHTML = `<h1>${[..."Tohu-Bohu"].map((c, i) => `<span style="animation-delay:${(i * 0.06).toFixed(2)}s">${c}</span>`).join("")}</h1><p>Que le meilleur vœu gagne !</p><small>${C.but()}</small>`; titre.classList.add("on"); }
+      if (shot.titre) { titre.innerHTML = `<h1>${[..."Tohu-Bohu"].map((c, i) => `<span style="animation-delay:${(i * 0.06).toFixed(2)}s">${c}</span>`).join("")}</h1><p>Faites rire Tohu-Bohu !</p><small>${C.but()}</small>`; titre.classList.add("on"); }
       if (shot.plonge) { rend(); film.de = { p: C.camera.position.clone(), q: C.camera.quaternion.clone() }; }
     }
     if (shot.plonge) { // down into the walker's eyes, over an arc: at « Go » the camera is exactly where the game puts it
@@ -316,7 +306,7 @@ export const cine = (C) => {
     }
     shot.cam(ts);
     scene(film.eq, ts, shot);
-    dialogue(shot.dit ?? [], ts); carton(shot.carton ?? [], ts, shot.sepia); suivre();
+    dialogue(shot.dit ?? [], ts); carton(shot.carton ?? [], ts); suivre();
     C.held.visible = false;
   };
 
@@ -332,12 +322,12 @@ export const cine = (C) => {
       const h = film.h, V0 = VOEU[h], eq = equipes(), w = eq.find(([x]) => x === h)?.[1] ?? [], perdants = eq.filter(([x]) => x !== h).map(([, bs]) => bs[0]);
       const pl = PERD.slice(3 - Math.min(3, perdants.length)), c = suite([V0.fin], 0.4), dc = c[0][1] + 0.5; // one line per loser, the untranslatable always there
       let tm = 0.3; const moans = perdants.slice(0, 3).map((b, i) => { const D = [b, tm, pl[i]]; tm += pl[i].duree + 0.15; return D; });
-      film.eq = eq; film.fx = effet(h);
+      film.eq = eq; film.fx = effet(h); film.dieu = C.dieu(); film.dieu?.joue("rit", "pouce", "roule"); // he laughs, thumbs up, rolls over
       film.plan = [
-        { d: dc, cam: (ts) => orbite(ANGLE[h] + 0.2 + ts * 0.06, 16, 9 + ts * 0.3, 1.5), carton: c },
+        { d: dc, cam: (ts) => orbite(ANGLE[h] + 0.2 + ts * 0.06, 20, 9 + ts * 0.3, 2.5), carton: c },
         ...(w[0] ? [{ d: 0.3 + V0.gagne.duree + 0.2, h, cam: (ts) => gros(h, R_GAGNE, ts, 5.2), dit: [[w[0], 0.3, V0.gagne]] }] : []),
-        ...(moans.length ? [{ d: tm + 0.1, cam: (ts) => orbite(ANGLE[h] + 0.2 + ts * 0.06, 12.5, 12 - ts * 0.25, 0.8), dit: moans }] : []),
-        ...(moans.length ? [{ d: lire(PERD_CARTON) + 0.6, cam: (ts) => orbite(ANGLE[h] + 0.2 + (tm + 0.1 + ts) * 0.06, 12.5, 12 - (tm + 0.1 + ts) * 0.25, 0.8), carton: suite([PERD_CARTON], 0.15) }] : []),
+        ...(moans.length ? [{ d: tm + 0.1, cam: (ts) => orbite(ANGLE[h] + 0.2 + ts * 0.06, 17, 12 - ts * 0.25, 0.8), dit: moans }] : []),
+        ...(moans.length ? [{ d: lire(PERD_CARTON) + 0.6, cam: (ts) => orbite(ANGLE[h] + 0.2 + (tm + 0.1 + ts) * 0.06, 17, 12 - (tm + 0.1 + ts) * 0.25, 0.8), carton: suite([PERD_CARTON], 0.15) }] : []),
       ];
       el.className = "on cadre"; document.body.classList.add("cine");
       $(".voile").classList.remove("on");
@@ -349,6 +339,7 @@ export const cine = (C) => {
     const shot = film.plan[k], ts = tp - t0;
     if (k !== film.k) { film.k = k; coupe(); }
     film.fx.tick(dt);
+    if (film.dieu && tp < 3) film.dieu.teinte(C.TEAM[film.h][1], ease(tp / 2.5)); // his fur takes the winners' colour
     shot.cam(ts);
     scene(film.eq, ts, shot, film.h);
     dialogue(shot.dit ?? [], ts); carton(shot.carton ?? [], ts); suivre();
@@ -357,10 +348,10 @@ export const cine = (C) => {
 
   const arret = () => { // stops whatever plays, nothing called back
     if (!film) return;
-    film.fx?.stop(); film = null;
+    film.fx?.stop(); film.dieu?.teinte("#fff", 0); film = null; // his own lilac back
     bulles.clear(); el.querySelectorAll(".bulle").forEach((d) => d.remove());
     rend(); carton([], 0); titre.classList.remove("on"); $(".voile").classList.remove("on");
-    el.className = ""; document.body.classList.remove("cine", "cine-sepia");
+    el.className = ""; document.body.classList.remove("cine");
   };
   const passer = () => { if (film?.kind === "fete") { const f = film.fin; arret(); f(); } }; // the end skipped (Espace) or over; the intro is skipped by the game (its compte, for everyone)
   return {
