@@ -1,0 +1,13 @@
+[package]
+name = "reseau-poc"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+bevy = { version = "0.20.1", default-features = false, features = ["multi_threaded", "std", "bevy_log", "bevy_state"] }
+blake3 = "1.8.9"
+bevy_replicon = "0.45.11"
+bevy_replicon_iroh = "0.20.0"
+serde = { version = "1.0.229", features = ["derive"] }
+tokio = { version = "1", features = ["rt-multi-thread"] }

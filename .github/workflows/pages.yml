@@ -15,7 +15,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - run: python3 scripts/pages.py _site "${GITHUB_SHA::7}"
+        with:
+          ref: js-final # the JS game, deleted from main on 09/12: the site keeps serving it until a web build of the Rust game exists
+      - run: python3 scripts/pages.py _site "$(git rev-parse --short=7 HEAD)"
       - uses: actions/upload-pages-artifact@v5
         with:
           path: _site

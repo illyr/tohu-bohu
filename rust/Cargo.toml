@@ -1,0 +1,7 @@
+# Tohu-Bohu in Rust (Bevy). The JavaScript game it was ported from is the tag js-final.
+[workspace]
+members = ["tohu", "reseau-poc"]
+resolver = "3"
+
+[profile.release]
+debug = 1

@@ -1,9 +1,0 @@
-{
-  "name": "disc-arena",
-  "private": true,
-  "type": "module",
-  "scripts": {
-    "start": "python3 scripts/serveur.py",
-    "test": "node --test"
-  }
-}

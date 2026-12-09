@@ -1,0 +1,262 @@
+{
+ "bonus": [
+  [
+   "Crocs",
+   "#ff5a4a",
+   "dégâts ×1,35",
+   false
+  ],
+  [
+   "Carapace",
+   "#4ab0ff",
+   "dégâts reçus ×0,65",
+   false
+  ],
+  [
+   "Plume",
+   "#7ee07a",
+   "plus vite, sauts plus hauts",
+   false
+  ],
+  [
+   "Rafale",
+   "#ffd84a",
+   "tirs ×1,8",
+   false
+  ],
+  [
+   "Greffe",
+   "#ff8fc8",
+   "membres repoussés, +20 de vie",
+   true
+  ],
+  [
+   "Camouflage",
+   "#b07cff",
+   "les autres ne te voient qu'à 8 m",
+   false
+  ],
+  [
+   "Points ×2",
+   "#ff9a2a",
+   "chaque point compte double",
+   false
+  ],
+  [
+   "Piège",
+   "#a8b4c4",
+   "tu sèmes des pièges à mâchoires",
+   false
+  ]
+ ],
+ "equipes": {
+  "Campagne": [
+   "de la Verdouille",
+   "#7ad060"
+  ],
+  "Désert": [
+   "du Sablazar",
+   "#f0b050"
+  ],
+  "Froid": [
+   "de la Grelotte",
+   "#8fd0ff"
+  ],
+  "Montagne": [
+   "du Rocabrupt",
+   "#c0a080"
+  ]
+ },
+ "especes": [
+  {
+   "act": "La Danse : ceux qui sont tout près dansent 3 s, sans bouger ni tirer",
+   "action": "La Danse",
+   "arme": "Harpon",
+   "body": "Graisse : gros et lent, encaisse le froid et les coups",
+   "home": "Froid",
+   "hue": "#3E8BFF",
+   "name": "Morse",
+   "nick": "Moumoute",
+   "pouvoir": "Dentier à remontoir : un dentier claque des dents, saute sur l'ennemi visé et le mord pièce après pièce 5 s ; il saute pour s'en débarrasser",
+   "weapon": "Harpon (glaçant) : le tireur d'élite, lent mais un membre touché se brise net (il faut deux harpons pour un bras ou une jambe de grand gabarit, un seul pour la tête) ; clic droit pour viser"
+  },
+  {
+   "act": "Le Glaçon : change l'ennemi visé en bloc de glace 4 s ; poussé, il glisse loin ; pris, tape Espace pour la casser",
+   "action": "Le Glaçon",
+   "arme": "Éclats de glace",
+   "body": "Plumes serrées : petit et rond, glisse vite sur la glace, craint le feu",
+   "home": "Froid",
+   "hue": "#B07CFF",
+   "name": "Manchot",
+   "nick": "Glagla",
+   "pouvoir": "Bébés manchots : six bébés en file vont serrer l'ennemi visé, chacun gèle la pièce qu'il serre, et le coup suivant la brise",
+   "weapon": "Éclats de glace (perçant) : un flot rapide et précis qui traverse les corps, bonus à la tête"
+  },
+  {
+   "act": "Le Mirage : deux Fenfen identiques apparaissent et copient chacun de tes pas ; tu prends une des trois places au hasard",
+   "action": "Le Mirage",
+   "arme": "Boomerang",
+   "body": "Fourrure : petit, rapide, résiste au froid, se coupe bien",
+   "home": "Désert",
+   "hue": "#FFB13C",
+   "name": "Fennec",
+   "nick": "Fenfen",
+   "pouvoir": "Cactus câlin : un cactus fait un gros câlin à l'ennemi visé, six serrées, piquants plantés partout",
+   "weapon": "Boomerang (tranchant) : revient à la main, coupe membres et tête"
+  },
+  {
+   "act": "Le Piment : l'ennemi visé court tout droit 3 s sans pouvoir s'arrêter ; l'eau l'éteint",
+   "action": "Le Piment",
+   "arme": "Boule de feu",
+   "body": "Écailles : encaisse les piques et les coups, lent à se retourner",
+   "home": "Désert",
+   "hue": "#FF4A3C",
+   "name": "Varan",
+   "nick": "Feufeu",
+   "pouvoir": "Broche à barbecue : l'ennemi visé tourne près de 3 s sur une broche au-dessus des braises, brûlé face après face",
+   "weapon": "Boule de feu (brûlant) : tir en cloche, brûle dans la durée ; en plein dessus, fait exploser"
+  },
+  {
+   "act": "Le Ressort : fonce tête baissée, le premier touché part en boule et rebondit 3 fois",
+   "action": "Le Ressort",
+   "arme": "Pierre-tonnerre",
+   "body": "Poil ras et corne : lourd, encaisse les coups, grimpe bien",
+   "home": "Montagne",
+   "hue": "#A0703C",
+   "name": "Bouquetin",
+   "nick": "Boumboum",
+   "pouvoir": "Avalanche de fromages : un cor de guerre, puis dix-huit meules dévalent sur l'ennemi visé et l'écrasent",
+   "weapon": "Pierre-tonnerre (contondant) : une grêle de pierres qui écrase et repousse ; ses éclats électrisent"
+  },
+  {
+   "act": "L'Hypnose : devant elle, la gauche et la droite s'inversent 4 s",
+   "action": "L'Hypnose",
+   "arme": "Plumes-lames",
+   "body": "Plumes : légère, plane et retombe lentement",
+   "home": "Montagne",
+   "hue": "#FF6FD0",
+   "name": "Chouette",
+   "nick": "Houhou",
+   "pouvoir": "Art contemporain : une plume dessine un pictogramme dans chaque pièce de l'ennemi visé, la tête d'abord",
+   "weapon": "Plumes-lames (tranchant) : en éventail, coupent membres et tête"
+  },
+  {
+   "act": "La Gonfle : l'ennemi visé gonfle 6 s, énorme, lent et facile à toucher ; chaque saut le dégonfle",
+   "action": "La Gonfle",
+   "arme": "Crachat d'acide",
+   "body": "Peau nue : saute haut et loin, craint le froid",
+   "home": "Campagne",
+   "hue": "#5CE05C",
+   "name": "Grenouille",
+   "nick": "Croacroa",
+   "pouvoir": "Écureuil enragé : un écureuil bondit sur l'ennemi visé et le mord de pièce en pièce 5 s ; il saute pour s'en débarrasser",
+   "weapon": "Crachat d'acide (brûlant) : en cloche, fait fondre un membre ; à la tête, volatilise"
+  },
+  {
+   "act": "Le Chapeau : un pouf de fumée, et il échange sa place avec l'ennemi visé ; un mur entre les deux l'arrête",
+   "action": "Le Chapeau",
+   "arme": "Piquants",
+   "body": "Fourrure épaisse : rapide, de grands bonds, fragile",
+   "home": "Campagne",
+   "hue": "#F5F5F5",
+   "name": "Lapin",
+   "nick": "Pinpin",
+   "pouvoir": "Poupée vaudou : six épingles plantées dans une poupée, chacune pique l'ennemi visé au même endroit (la tête compte double)",
+   "weapon": "Piquants (perçant) : une gerbe continue qui se plante dans le premier corps, bonus à la tête"
+  }
+ ],
+ "fate": {
+  "fall": "dans le vide",
+  "icicle": "sous un glaçon",
+  "lava": "dans la lave",
+  "water": "dans l'eau glacée"
+ },
+ "monstres": {
+  "campagne": "la Tortue de terre",
+  "desert": "le Dragon",
+  "froid": "le Géant de glace",
+  "montagne": "le Grand Aigle"
+ },
+ "morts": [
+  "",
+  "criblé",
+  "pelote d'épingles",
+  "trou béant",
+  "statue de glace",
+  "coupé en deux",
+  "tranché",
+  "carbonisé",
+  "fondu",
+  "aplati",
+  "décapité",
+  "explosé",
+  "électrocuté",
+  "volatilisé"
+ ],
+ "regions": {
+  "campagne": [
+   "Verdouille",
+   "la Verdouille"
+  ],
+  "centre": [
+   "Tohubourg",
+   "Tohubourg"
+  ],
+  "desert": [
+   "Sablazar",
+   "le Sablazar"
+  ],
+  "froid": [
+   "Grelotte",
+   "la Grelotte"
+  ],
+  "montagne": [
+   "Rocabrupt",
+   "le Rocabrupt"
+  ]
+ },
+ "spots": {
+  "campagne": [
+   -55,
+   150
+  ],
+  "centre": [
+   0,
+   -20
+  ],
+  "desert": [
+   140,
+   85
+  ],
+  "froid": [
+   55,
+   -150
+  ],
+  "montagne": [
+   -138,
+   40
+  ]
+ },
+ "terres": {
+  "Campagne": {
+   "dangers": "Le torrent, la crue du fleuve, les ponts de corde qu'un tir peut couper",
+   "monument": "Le Grand Arbre",
+   "sol": "Prés et chemins ; on patauge (plus lent) dans les canaux et le gué"
+  },
+  "Désert": {
+   "dangers": "La lave, et sa crue qui monte d'un coup",
+   "monument": "La Tour",
+   "sol": "Les dunes molles ralentissent ; les mesas ne se gagnent que par leur tremplin"
+  },
+  "Froid": {
+   "dangers": "Les trous dans la glace et l'eau glacée, les glaçons qui tombent, l'avalanche",
+   "monument": "Le Géant de neige",
+   "sol": "La banquise glisse (on file plus vite, on tourne mal), la poudreuse du plateau ralentit"
+  },
+  "Montagne": {
+   "dangers": "Le vide au bord des corniches, l'éboulement",
+   "monument": "Le Pic",
+   "sol": "Des corniches en étages, reliées par des tremplins"
+  }
+ }
+}
