@@ -28,6 +28,7 @@ fn capture(mut commands: Commands, time: Res<Time<Real>>, diag: Res<DiagnosticsS
     let Ok(file) = std::env::var("TOHU_CAPTURE") else { return };
     let (now, at) = (time.elapsed_secs(), lire::<f32>("TOHU_SECONDES").unwrap_or(8.0));
     dts.push((now, time.delta_secs()));
+    if time.delta_secs() > 0.05 && now > 1.0 { println!("saccade à {now:.2} s : {:.0} ms", time.delta_secs() * 1000.0); } // the long frames (the recette: none > 50 ms in a game)
     dts.retain(|(t, _)| now - t < 2.0);
     match *done {
         None if now >= at => {

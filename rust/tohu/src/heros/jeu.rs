@@ -17,7 +17,7 @@ pub(super) struct Atelier { pattes: Vec<Pattes>, bases: Vec<HashMap<String, Vec<
 pub fn actif() -> bool { crate::marche::actif() && std::path::Path::new(&format!("{}/heros/jeu.json", crate::ASSETS)).exists() }
 
 pub fn brancher(app: &mut App) {
-    app.add_systems(Startup, (ouvrir, super::poupee::poser)).add_systems(PostStartup, |mut c: Commands| c.run_system_cached(changer)).add_systems(Update, (tab.run_if(crate::salle::en_jeu), habiller, suivre.after(crate::bots::avancer).after(crate::pouvoirs::mirages), bruler.after(suivre), moignons.after(suivre), super::poupee::tenir.after(suivre)));
+    app.add_systems(Startup, (ouvrir, super::poupee::poser)).add_systems(PostStartup, (|mut c: Commands| c.run_system_cached(changer), chauffer)).add_systems(Update, (tab.run_if(crate::salle::en_jeu), habiller, refroidir, suivre.after(crate::bots::avancer).after(crate::pouvoirs::mirages), bruler.after(suivre), moignons.after(suivre), super::poupee::tenir.after(suivre)));
 }
 
 fn ouvrir(mut commands: Commands, assets: Res<AssetServer>, mut a: Fabrique) {
@@ -85,11 +85,42 @@ fn habiller(mut commands: Commands, at: Res<Atelier>, esp: Res<Especes>, o: Res<
             MeshMaterial3d(mats[0].clone()),
             Transform::default(), // round its ball, each frame
             NotShadowCaster, NotShadowReceiver,
-            Corps { u, base, sp, t: t0, gait: 0.0, g: Mat4::IDENTITY, legs: [true; 2], mort: None, pieces: [Mat4::IDENTITY; 6], cache: true, plaie: super::Plaie { mats: Some(mats), ..default() } },
+            Corps { u, base, sp, t: t0, gait: 0.0, g: Mat4::IDENTITY, legs: [true; 2], mort: None, pieces: [Mat4::IDENTITY; 6], cache: true, plaie: super::Plaie { mats: Some(mats.clone()), ..default() } },
         ));
         let formes = super::ombres::formes(&mut a.meshes, &esp.0[sp].ombre);
         super::ombres::semer(&mut commands, e, &formes, &gris);
     }
+}
+
+// each species' shaders, living and dying, built at once (macOS builds a pipeline the frame it is first drawn: 0.1 s frozen when a species first shows, 0.4 s at its first death):
+// each drawn once as a speck before the eye from the start (behind the room, not at « Jouer »: 2 s), gone once no pipeline is waiting
+#[derive(Component)]
+struct Chauffe(u32);
+fn chauffer(mut commands: Commands, at: Res<Atelier>, o: Res<Outils>, lay: Res<Lay>, mut a: Fabrique, oeil: Query<Entity, With<crate::camera::Oeil>>) {
+    let Ok(eye) = oeil.single() else { return };
+    for v in 0..16u8 {
+        let mut base = vec![0u8; lay.0.size];
+        for (k, x) in &at.corps[v as usize % 8] { lay.0.put(&mut base, k, 0, x); }
+        let u = a.buffers.add(ShaderBuffer::new(base, RenderAssetUsages::default()));
+        let m = a.mats.add(Heros { u, sm: o.sm.clone(), ht: o.ht.clone(), sdf: o.sdf.clone(), v });
+        commands.spawn((Mesh3d(o.cube.clone()), MeshMaterial3d(m), Transform::from_xyz(0.0, 0.0, -1.0).with_scale(Vec3::splat(1e-3)), NotShadowCaster, NotShadowReceiver, Chauffe(0), ChildOf(eye)));
+    }
+    // and the paws' bake: its own camera (a picture's format: other pipelines, and their blit), each species' living paws before it
+    let img = a.images.add(Image::new_target_texture(16, 16, TextureFormat::Rgba8UnormSrgb, None));
+    let cam = commands.spawn((Camera3d::default(), Camera { order: -9, clear_color: ClearColorConfig::Custom(Color::NONE), ..default() }, bevy::camera::RenderTarget::Image(img.into()), bevy::core_pipeline::tonemapping::Tonemapping::AgX,
+        Msaa::Off, bevy::camera::visibility::RenderLayers::layer(super::pattes::PATTE + 2), Chauffe(0), ChildOf(eye))).id();
+    for v in 0..8u8 {
+        let mut base = vec![0u8; lay.0.size];
+        for (k, x) in &at.corps[v as usize] { lay.0.put(&mut base, k, 0, x); }
+        let u = a.buffers.add(ShaderBuffer::new(base, RenderAssetUsages::default()));
+        let m = a.mats.add(Heros { u, sm: o.sm.clone(), ht: o.ht.clone(), sdf: o.sdf.clone(), v });
+        commands.spawn((Mesh3d(o.cube.clone()), MeshMaterial3d(m), Transform::from_xyz(0.0, 0.0, -1.0).with_scale(Vec3::splat(1e-3)), NotShadowCaster, NotShadowReceiver, bevy::camera::visibility::RenderLayers::layer(super::pattes::PATTE + 2), ChildOf(cam)));
+    }
+    let quad = a.affiches.add(super::pattes::Affiche { dx: Vec4::ZERO, img: a.images.add(Image::new_fill(Extent3d::default(), TextureDimension::D2, &[0; 4], TextureFormat::Rgba8UnormSrgb, RenderAssetUsages::RENDER_WORLD)) }); // the paws' picture over the view: 0.15 s at the count's « 1 »
+    commands.spawn((Mesh3d(a.meshes.add(Rectangle::new(1.0, 1.0))), MeshMaterial3d(quad), Transform::default(), bevy::camera::visibility::NoFrustumCulling, NotShadowCaster, NotShadowReceiver, Chauffe(0)));
+}
+fn refroidir(mut commands: Commands, attente: Res<super::pattes::Attente>, mut q: Query<(Entity, &mut Chauffe)>) {
+    for (e, mut c) in &mut q { c.0 += 1; if c.0 > 5 && !attente.0.load(std::sync::atomic::Ordering::Relaxed) { commands.entity(e).despawn(); } }
 }
 
 // each frame: where it walks, which way it faces (its foe, else its way), its pose's clock and gait

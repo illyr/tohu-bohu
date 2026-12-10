@@ -36,9 +36,10 @@ pub fn poser(mut commands: Commands, mut meshes: ResMut<Assets<Mesh>>, mut mats:
 }
 
 // the red fades; the colours as the page's (sRGB, as three's own colours: linear here)
-pub fn animer(time: Res<Time>, mut v: ResMut<Voile>, mut mats: ResMut<Assets<VoileMat>>, mut vis: Query<&mut Visibility>, mut tr: Query<&mut Transform, Without<crate::camera::Oeil>>, cam: Query<&Transform, With<crate::camera::Oeil>>) {
+pub fn animer(time: Res<Time>, mut n: Local<u32>, mut v: ResMut<Voile>, mut mats: ResMut<Assets<VoileMat>>, mut vis: Query<&mut Visibility>, mut tr: Query<&mut Transform, Without<crate::camera::Oeil>>, cam: Query<&Transform, With<crate::camera::Oeil>>) {
     v.rouge = (v.rouge - time.delta_secs().min(0.1) * 1.5).max(0.0);
-    let on = v.rouge > 0.0 || v.givre > 0.0 || v.brule > 0.0 || v.or > 0.0;
+    *n += 1;
+    let on = v.rouge > 0.0 || v.givre > 0.0 || v.brule > 0.0 || v.or > 0.0 || *n < 10; // shown clear the first frames: its pipeline built then, not at the first blow (macOS: frozen 0.2 s)
     if let Some(q) = v.quad && let Ok(mut s) = vis.get_mut(q) { s.set_if_neq(if on { Visibility::Visible } else { Visibility::Hidden }); }
     if !on { return; }
     if let (Some(q), Ok(c)) = (v.quad, cam.single()) && let Ok(mut t) = tr.get_mut(q) { t.translation = c.translation; } // at the eye: the last of the see-through things drawn

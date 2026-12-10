@@ -67,7 +67,7 @@ fn dessiner(lay: Res<Lay>, esp: Res<Especes>, fige: Res<Fige>, time: Res<Time>, 
     let Some(r) = c.physical_target_size() else { return };
     let m = Mat3::from_quat(t.rotation());
     let (now, dt) = match fige.0 { Some(t) => (t, 0.0), None => (time.elapsed_secs(), time.delta_secs()) };
-    let live = corps.iter().filter(|(k, ..)| k.mort.is_none()).fold(0, |a, (k, ..)| a | 1 << k.sp); // the walker dead: its species dying (its paws hidden, theirs alone live)
+    let live = corps.iter().filter(|(k, _, regard)| k.mort.is_none() && regard.is_none()).fold(0, |a, (k, ..)| a | 1 << k.sp); // the walker dead: its species dying (its paws hidden, theirs alone live); never the doll's, alive the walker's species: its corpse masked out, unseen
     let mut dying: Vec<_> = corps.iter().filter_map(|(k, ..)| k.mort.as_ref().map(|m| (k.sp, m.clone()))).collect();
     dying.sort_by_key(|d| d.0);
     for (_, m) in &mut dying { advance(m, dt); }
@@ -155,7 +155,7 @@ fn dessiner(lay: Res<Lay>, esp: Res<Especes>, fige: Res<Fige>, time: Res<Time>, 
         let Some(mut b) = buffers.get_mut(&k.u) else { continue };
         let Some(d) = b.cast_slice_mut::<u8>() else { continue };
         d.copy_from_slice(&k.base);
-        commun(d, live);
+        commun(d, if regard.is_some() { live | 1 << sp } else { live }); // the doll lives on, its own pass
         if let Some(g) = regard { // the doll's: traced from its own camera, into its own picture
             lay.0.put(d, "R", 0, &poupee::TAILLE.as_vec2().to_array());
             lay.0.put(d, "eye", 0, &g.eye.to_array());

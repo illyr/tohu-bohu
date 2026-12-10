@@ -2,6 +2,29 @@
 
 Ta demande : « tester tout le jeu (phase de test / optimisation / recherche de bugs) ; étape 1 un plan, une méthode ; étape 2 tu testes et tu notes les bugs ; étape 3 tu enchaînes et corriges ; en même temps tu apprends à chaque étape (rétrospective) ; que faudrait-il améliorer dans le debug panel ».
 
+## Recette 3 : le jeu en Rust (10/12)
+
+Ta demande : « un recettage du jeu en Rust : tu testes le jeu, les effets visuels, les sons, les morts des personnages… » ; signalé d'avance : des saccades à l'arrivée des animations de mort, et les bras à la 1re personne (lancer, perfs).
+
+Même méthode (question, oracle écrit avant, test, relevé dans `bugs.md` à partir de B-028, correction, rétro). Outils : les captures `TOHU_CAPTURE` (+ `TOHU_JEU`, `TOHU_SALLE`, `TOHU_K`, `TOHU_R`, `TOHU_TIRE`, `TOHU_PRES`, `TOHU_MOIGNON`…), et, depuis le 10/12, la ligne `saccade à t s : n ms` que le mode capture écrit pour chaque image de plus de 50 ms.
+
+| # | Campagne | La question | Oracle |
+|---|---|---|---|
+| G | **Gels** | l'image se fige-t-elle en partie ? | aucune image > 50 ms en partie après la salle (mort, 1re apparition d'une espèce, R, E, film) |
+| P | **Parcours** | salle → film → 3 2 1 → partie → fin → récap → revanche tiennent ? | chaque écran vient, 0 panique, 0 `ERROR` au journal |
+| C | **Combat et blessures** | chaque tir blesse et se voit ? | trous, entailles, brûlures, épingles, membres coupés visibles sur les bots |
+| D | **Morts** | les 13 morts se jouent ? | chaque `TOHU_K=1…13` : la bonne mort, le corps, la flaque, l'essence, la caméra de mort |
+| A | **Pouvoirs** | les 8 E, les 8 R et le M marchent ? | chaque effet visible, ses cartes, ses points |
+| S | **Son** | chaque événement a son son ? | aucun son demandé absent de la table, aucun fichier manquant au journal |
+| V | **Visuel** | chaque région rend comme prévu ? | captures des 5 régions, de la carte, du HUD relues |
+
+Résultats (10/12) :
+- **G** : les gels de 0,1 à 0,4 s à la 1re mort, à la 1re apparition d'une espèce, au 1er coup reçu et au « 1 » du compte à rebours venaient tous de macOS, qui compile un pipeline à la première image qui le dessine (B-029…B-031). Tout se compile maintenant derrière la salle, en un gel de ≈ 3 s au lancement (B-032). Vrai parcours (salle → film → partie de 50 s, tir tenu) : une seule image à 50 ms. En lancement direct (`TOHU_JEU=1`, sans salle), la 1re mort coûte encore 50 à 100 ms : des pipelines du décor que la salle aurait déjà vus.
+- **S** : chaque nom de son demandé par le code, littéral ou construit (`tir.*`, `sol.*`, `touche.*`, `mort.*`, `sort.*`, `cri.*`, `pas.*`, `monstre.*`), est dans `sons.json` ; chaque fichier existe (test `table_complete`).
+- **D** : les 13 morts (`TOHU_K=1…13`) se jouent sans erreur. Ton propre corps manquait à la caméra de mort (B-033, bloquant) : corrigé, chaque mort montre son corps, sa flaque et ses effets ; la statue de glace disparaît après 1,8 s, comme en JS.
+- **A** : les 8 espèces lancent leur E et leur R près d'un bot (`TOHU_E=1 TOHU_R=1 TOHU_PRES`) sans erreur ; chaque sort et chaque arme se voient : Glaçon, Piment, Ressort électrocuté, Hypnose, Gonfle, Chapeau, harpon, cactus, broche, fromages. Les mesures de saccades de cette passe ne valent rien : la machine était chargée par trois JVM (charge moyenne 60), et même un Fennec sans pouvoir y saccadait.
+- **C** : les blessures des bots (B-028) se voient depuis le 10/12 ; un vrai combat montre « Brisé ! », « Démembré ! », « trou béant » et les essences.
+
 ## Recette 2 : « prêt à jouer » (05/12 soir)
 
 Ta demande : « stabiliser le jeu en vue de le rendre accessible pour y jouer ; une phase de recette pour tester le jeu (en réseau), avec équilibrage et optimisation perf ; le jeu est jouable et prêt à la fin ; s'il y a des bugs tu les corriges ».

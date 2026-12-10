@@ -66,9 +66,14 @@ impl Plugin for HudPlugin {
         let path = format!("{}/hud/hud.json", crate::ASSETS);
         let cartes: Cartes = serde_json::from_str(&std::fs::read_to_string(&path).unwrap_or_else(|e| panic!("{path}: {e} (outils/exporter-hud.mjs l'écrit)"))).unwrap();
         app.insert_resource(cartes).init_resource::<Visee>().add_plugins(UiMaterialPlugin::<anneau::Anneau>::default())
-            .add_systems(Startup, (racine, (vie::poser, visee::poser, classement::poser, cartes::poser, haut::poser, fil::poser, exploits::poser)).chain())
+            .add_systems(Startup, ((racine, (vie::poser, visee::poser, classement::poser, cartes::poser, haut::poser, fil::poser, exploits::poser)).chain(), chauffer))
             .add_systems(Update, (echelle, vie::tenir, visee::tenir, classement::tenir, nouvelles::tenir, fil::tenir, cartes::tenir, haut::tenir, exploits::tenir).chain().after(crate::tirs::Tirs));
     }
+}
+
+// the ring's shader built behind the room (macOS builds it the frame it is first drawn: part of 0.15 s frozen at the count's « 1 »): a clear pixel till the count
+fn chauffer(mut commands: Commands, mut rings: ResMut<Assets<anneau::Anneau>>) {
+    commands.spawn((MaterialNode(rings.add(anneau::Anneau::new(1.0, 0.5, 1.0, Color::NONE))), Node { position_type: PositionType::Absolute, width: Val::Px(1.0), height: Val::Px(1.0), ..default() }, DespawnOnExit(crate::salle::Phase::Salle)));
 }
 
 fn racine(mut commands: Commands, assets: Res<AssetServer>) {
