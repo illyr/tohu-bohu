@@ -56,13 +56,13 @@ impl Plugin for HerosPlugin {
         pattes::brancher(app);
         jeu::brancher(app);
         app.add_plugins(MaterialPlugin::<Heros>::default())
-            .add_systems(PostUpdate, (dessiner, ombres::placer, pattes::cuire).chain().after(TransformSystems::Propagate));
+            .add_systems(PostUpdate, (pattes::bras, pattes::cuire, dessiner, ombres::placer).chain().after(TransformSystems::Propagate));
     }
 }
 
 // every frame, written in place (the buffer stays, nothing re-specialised): the eye, the screen and the depth's near plane, Bevy's; each hero's pose or death, and its box round its balls.
 // The blood pools all go to the first dying hero's pass (heros.js: the first dying pass draws them), its box round them too.
-fn dessiner(lay: Res<Lay>, esp: Res<Especes>, fige: Res<Fige>, time: Res<Time>, mut buffers: ResMut<Assets<ShaderBuffer>>, outils: Option<Res<Outils>>, mut images: ResMut<Assets<Image>>, cam: Query<(&GlobalTransform, &Camera, &Projection), With<crate::camera::Oeil>>, mut corps: Query<(&mut Corps, &mut Transform, Option<&poupee::Regard>)>, mut ames: Query<(&mut Essence, &mut Transform), Without<Corps>>, mut vue1: Query<(&Vue1, &mut Transform), (Without<Corps>, Without<Essence>)>) {
+fn dessiner(lay: Res<Lay>, esp: Res<Especes>, fige: Res<Fige>, time: Res<Time>, mut buffers: ResMut<Assets<ShaderBuffer>>, outils: Option<Res<Outils>>, mut images: ResMut<Assets<Image>>, cam: Query<(&GlobalTransform, &Camera, &Projection), With<crate::camera::Oeil>>, mut corps: Query<(&mut Corps, &mut Transform, Option<&poupee::Regard>)>, mut ames: Query<(&mut Essence, &mut Transform), Without<Corps>>, mut vue1: Query<(&Vue1, &pattes::Cuisson, &mut Transform), (Without<Corps>, Without<Essence>)>) {
     let Ok((t, c, Projection::Perspective(p))) = cam.single() else { return };
     let Some(r) = c.physical_target_size() else { return };
     let m = Mat3::from_quat(t.rotation());
@@ -102,11 +102,12 @@ fn dessiner(lay: Res<Lay>, esp: Res<Especes>, fige: Res<Fige>, time: Res<Time>, 
         lay.0.put(d, "npud", 0, &[0.0]);
         fire(d, sp, f);
     }
-    for (v, mut boite) in &mut vue1 {
+    for (v, cu, mut boite) in &mut vue1 {
         let sp = v.p.sp;
         let sl = &v.p.slots[v.j];
-        let pose = pattes::poser(&v.p, sl, now, v.p.corps.u, &pattes::Geste::default()); // shortcut: standing still, lot 3 moves it
-        let q = pattes::fpv(&v.p, &esp.0[sp], t.to_matrix(), (p.fov / 2.0).tan(), p.aspect_ratio, p.near, &[(sl, pose)]);
+        let key = cu.en_cours().unwrap_or((pattes::T, 0)); // the pose its camera bakes this frame (pattes.rs cuire)
+        let (pose, pc) = (pattes::poser(&v.p, sl, now, v.p.corps.u, &pattes::cuit(key)), pattes::piece(sl, key));
+        let q = pattes::fpv(&v.p, &esp.0[sp], t.to_matrix(), (p.fov / 2.0).tan(), p.aspect_ratio, p.near, &[(sl, pc, pose)]);
         *boite = aabb(&q.hb.chunks(4).filter(|b| b[3] > 0.0).map(|b| (Vec3::new(b[0], b[1], b[2]), b[3])).collect::<Vec<_>>());
         let Some(mut b) = buffers.get_mut(&v.u) else { continue };
         let Some(d) = b.cast_slice_mut::<u8>() else { continue };
@@ -114,7 +115,8 @@ fn dessiner(lay: Res<Lay>, esp: Res<Especes>, fige: Res<Fige>, time: Res<Time>, 
         commun(d, live | 1 << sp);
         for (pc, r) in &q.f { lay.0.put(d, "F", sp * 72 + pc * 12, r); }
         lay.0.put(d, "HB", sp * 16, &q.hb);
-        lay.0.put(d, "fly", sp, &[(q.fly | if v.moignon != 0 { 1 << (8 + if sl.holds { 2 } else { 3 }) } else { 0 }) as f32]); // 8 + pc: a lost arm, its stump (heros.js)
+        lay.0.put(d, "fly", sp, &[(q.fly | if v.moignon != 0 { 1 << (8 + pc) } else { 0 }) as f32]); // 8 + pc: a lost arm, its stump (heros.js)
+        lay.0.put(d, "R", 0, &pattes::demi(r).as_vec2().to_array()); // its bake's picture, half the screen
         lay.0.put(d, "FPW", 0, &[v.p.wk]);
         lay.0.put(d, "SUN", 0, &(t.rotation() * v.sun).to_array()); // as facing north, whichever way the eye looks (the bake stays)
         lay.0.put(d, "ua", sp, &[now]);

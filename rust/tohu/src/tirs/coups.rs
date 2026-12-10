@@ -145,6 +145,10 @@ impl Vie {
     // vignette.js renew: whole again
     pub fn new(g: &Gabarit, life: f32) -> Vie { Vie { life, bouts: Default::default(), has: std::array::from_fn(|k| g.membres[k].is_some()), dead: None, push: None, pause: 0.0, leg_pace: 1.0, pace: 1.0, hip: 1.0, by: None, by_t: 99.0, hits: vec![], n: 0, vols: vec![], goo: None, faits: vec![], abri: false, stun: 0.0, pantin: false, loin: vec![] } }
     // heros.js lostA: the pieces 1–5 gone, 3 bits each, how (the tail is the torso's to the shader)
+    // an arm k (2 right, 3 left) still throwing: there, not hanging (vignette.js lose: a limp arm is out of b.arms too)
+    pub fn bras(&self, k: usize) -> bool { self.touchable(k) && !self.bouts[k].limp }
+    // a weapon to throw: an arm left, or the mouth (the frog's spit)
+    pub fn arme(&self, mouth: bool) -> bool { self.bras(2) || self.bras(3) || mouth }
     pub fn lost(&self) -> u32 { (1..6).filter(|&k| !self.touchable(k)).fold(0, |a, k| a | self.bouts[k].gone.map_or(1, Mal::moignon) << (3 * (k - 1))) }
     // heros.js hit: the marks the thrower's weapon leaves (its own, else its kind's) on the piece it struck (the tail: the torso), pc's matrix in the world
     pub fn marquer(&mut self, k: usize, piece: Mat4, by: Option<usize>, kind: &str, point: Vec3, dir: Vec3, t: f32, torso_w: f32, spin: f32) {

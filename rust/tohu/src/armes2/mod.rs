@@ -174,7 +174,7 @@ fn lancer(mut commands: Commands, time: Res<Time>, keys: Res<ButtonInput<KeyCode
     for (e, b, v, p, mut r) in &mut bots {
         if b.hors { r.0 = (r.0 - dt).max(0.0); }
         let a = &ARME2[b.sp];
-        if v.dead.is_some() { continue; }
+        if v.dead.is_some() || !v.arme(false) { continue; } // no arm left: no weapon
         if b.hors { // TOHU_R=1: fired as soon as it can (the captures)
             if !(keys.just_pressed(KeyCode::KeyR) || crate::reglages::lire::<u8>("TOHU_R") == Some(1)) || r.0 > 0.0 || me.corps.is_none() || me.mort.is_some() || me.abri || me.fly || me.en_vol() || me.rush.is_some() || p.k().is_some_and(K::cale) { continue; }
             let (h, eye) = (me.yaw + PI, Vec3::new(me.x, me.eye, me.z));

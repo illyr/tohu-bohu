@@ -61,14 +61,23 @@ fn changer(mut commands: Commands, at: Res<Atelier>, esp: Res<Especes>, o: Res<O
     super::pattes::incarner(&mut commands, &mut a, &o, &lay.0, &at.pattes[s], &at.bases[s], eye, proj, size);
 }
 
-// the walker's paws: an arm lost shows its stump in the eye (vignette.js sl.lost), baked again when it changes
-// shortcut: the weapon stays in the right paw's slot (the JS hands it to the left one), and a melting or crushed arm's paw does not shrink
-fn moignons(bots: Query<(&Bot, &crate::tirs::coups::Vie)>, mut vues: Query<(&mut super::Vue1, &mut Cuisson)>) {
-    let lost = bots.iter().find(|(b, _)| b.hors).map_or(0, |(_, v)| v.lost());
+// the walker's paws: an arm lost shows its stump in the eye (vignette.js sl.lost), the weapon in the right paw, the left one once the right is gone or hanging
+// (vignette.js embody's holds), none with no arm left; baked again when it changes
+// shortcut: a hanging arm does not dangle in the eye, and a melting or crushed arm's paw does not shrink
+fn moignons(bots: Query<(&Bot, &crate::tirs::coups::Vie)>, mut vues: Query<(&mut super::Vue1, &mut Cuisson)>, mut images: ResMut<Assets<Image>>, mut affiches: ResMut<Assets<super::pattes::Affiche>>) {
+    let Some((_, vie)) = bots.iter().find(|(b, _)| b.hors) else { return };
+    let lost = vie.lost();
     for (mut v, mut c) in &mut vues {
-        let pc = if v.p.slots[v.j].holds { 2 } else { 3 };
-        let m = lost & (7 << (3 * (pc - 1)));
-        if v.moignon != m { v.moignon = m; c.pos = None; }
+        let j = v.j;
+        let i = v.p.slots[j].i; // its arm: piece 2 + i
+        let holds = vie.bras(2 + i) && (i == 0 || !vie.bras(2));
+        if v.p.slots[j].holds != holds {
+            v.p.slots[j].holds = holds;
+            c.pics = super::pattes::poses(&mut images, &mut affiches, &v.p.slots[v.j], c.size);
+            c.recuire();
+        }
+        let m = lost & (7 << (3 * (1 + i)));
+        if v.moignon != m { v.moignon = m; c.recuire(); }
     }
 }
 

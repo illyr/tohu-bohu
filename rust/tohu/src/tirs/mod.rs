@@ -133,6 +133,7 @@ fn tirer(mut commands: Commands, time: Res<Time>, keys: Res<ButtonInput<KeyCode>
     if me.mort.is_some() || !(main.clic || keys.pressed(KeyCode::KeyF)) || main.ready > 0.0 || main.away >= 3 || me.abri || me.sort.is_some_and(|k| k.cale()) { return; } // held by a spell: no throw
     let sp = me.corps.map(|c| c.sp);
     let (s, rate) = sp.map_or((&armes.disc, 1.0), |k| (&armes.especes[k].shot, armes.especes[k].build.rate));
+    if bots.iter().any(|(b, v)| b.hors && !v.arme(s.mouth)) { return; } // no arm left: no weapon (as the bots)
     main.ready = s.every / rate / fois(dons.iter().find(|(b, _)| b.hors).map(|o| o.1), Sorte::Rafale);
     main.plein = main.ready;
     let (p, vs) = jet(&sol, &me, &armes, &gabs, &bots, s);
@@ -196,13 +197,12 @@ fn salves(mut commands: Commands, time: Res<Time>, armes: Res<Armes>, nv: Res<cr
         if v.stun > 0.0 || v.push.is_some() || po.is_some_and(|p| p.tient()) { continue; } // vignette.js think's early returns: its reload waits too
         b.reload -= dt;
         let Some(t) = b.cible else { continue };
-        let bras = |k: usize| v.touchable(k) && !v.bouts[k].limp; // vignette.js lose: a limp arm is out of b.arms too
-        if !b.sees || b.reload > 0.0 || (t.x - b.x).hypot(t.z - b.z) >= 30.0 || !(bras(2) || bras(3) || armes.especes[b.sp].shot.mouth) { continue; } // no arm left: nothing thrown
+        if !b.sees || b.reload > 0.0 || (t.x - b.x).hypot(t.z - b.z) >= 30.0 || !v.arme(armes.especes[b.sp].shot.mouth) { continue; } // no arm left: nothing thrown
         let a = &armes.especes[b.sp];
         let s = &a.shot;
         b.reload = nv.slow * s.every / a.build.rate / fois(don, Sorte::Rafale);
         let at = a.at.as_ref().unwrap();
-        let w = (!s.mouth && bras(2)).then(|| { // vignette.js volley: from its weapon while its arm holds it, else from its chest // its weapon in its arm (the frog's on its torso), the body as heros/jeu.rs poses it
+        let w = (!s.mouth && v.bras(2)).then(|| { // vignette.js volley: from its weapon while its arm holds it, else from its chest // its weapon in its arm (the frog's on its torso), the body as heros/jeu.rs poses it
             let g = b.monde(a.s);
             let pc = if at.weapon_on.as_deref() == Some("torso") { 0 } else { 2 };
             g * pose(at, b.u, b.gait, [true; 2])[pc] * Vec4::new(-at.weapon[0], at.weapon[1], at.weapon[2], 1.0)
@@ -332,8 +332,8 @@ fn soigner(mut commands: Commands, time: Res<Time>, keys: Res<ButtonInput<KeyCod
         let mort = k.unwrap_or(1 + (sparks.f() * 12.999) as u8).clamp(1, 13);
         (v.life, v.by, v.dead) = (0.0, None, Some(coups::Chute { t: 0.0, how: coups::Mal::Pierce, mort, fond: None })); // how: "self", none of the five (no rime, no push)
     }
-    if let Some(k) = crate::reglages::lire::<usize>("TOHU_MOIGNON").filter(|k| (2..6).contains(k)) && { let t = time.elapsed_secs(); t >= 3.0 && t - time.delta_secs() < 3.0 } // TOHU_MOIGNON=2–5: the walker's limb k cut at 3 s (the doll's captures)
-        && let Some(mut v) = bots.iter_mut().find(|(b, _)| b.hors).map(|(_, v)| v) { coups::lose(&mut v, k, coups::Mal::Cut); }
+    if let Ok(ks) = std::env::var("TOHU_MOIGNON") && { let t = time.elapsed_secs(); t >= 3.0 && t - time.delta_secs() < 3.0 } // TOHU_MOIGNON=2–5: the walker's limb k cut at 3 s (the doll's captures); 23: both arms
+        && let Some(mut v) = bots.iter_mut().find(|(b, _)| b.hors).map(|(_, v)| v) { for k in ks.chars().filter_map(|c| c.to_digit(10)).map(|k| k as usize).filter(|k| (2..6).contains(k)) { coups::lose(&mut v, k, coups::Mal::Cut); } }
     if crate::reglages::lire::<u8>("TOHU_TEINTES") == Some(1) && time.elapsed_secs() >= 3.0 && let Some(mut v) = bots.iter_mut().find(|(b, _)| b.hors).map(|(_, v)| v) { // TOHU_TEINTES=1: the doll's tints held from 3 s (torso worn, head nearly gone, an arm iced, a leg burning)
         for (k, hp, fr, bu) in [(0, 0.5, 0.0, 0.0), (1, 0.2, 0.0, 0.0), (2, 1.0, 1.0, 0.0), (5, 1.0, 0.0, 1.0)] { let b = &mut v.bouts[k]; (b.full, b.hp, b.frozen, b.burn, b.dps) = (10.0, Some(10.0 * hp), fr, bu, 0.0); }
     }
